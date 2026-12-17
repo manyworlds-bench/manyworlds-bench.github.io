@@ -106,7 +106,10 @@ const [followModelLink] = await Promise.all([
     $('#findings').textContent = 'The results could not load. Refresh the page to try again.'
     $('#models').hidden = true
   }),
-  import('./drift.js').then(({ mountDrift }) => mountDrift($('#driftExplorer'))),
+  import('./drift.js').then(({ mountDrift }) => mountDrift($('#driftExplorer'))).catch((error) => {
+    console.error('Drift map unavailable', error)
+    $('#driftExplorer').textContent = 'The map could not load. Refresh the page to try again.'
+  }),
   recordings.then(renderStories),
 ])
 

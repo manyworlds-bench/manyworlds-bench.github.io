@@ -1,66 +1,147 @@
-/* Each swap is a postcard: what was asked for, what the rater saw, and why. */
+/* One dot per written reason, moving from the culture asked for to the culture the rater saw. */
 #driftExplorer {
   --tone: #b31e7d;
-  container: drift / inline-size;
+  --dark: color-mix(in srgb, var(--tone) 78%, #000);
+  --soft: color-mix(in srgb, var(--tone) 50%, var(--paper));
+  --faint: color-mix(in srgb, var(--tone) 36%, var(--paper));
+  max-width: 1040px;
   color: var(--ink);
 }
-#driftExplorer .dr-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
-  gap: clamp(16px, 2.2cqi, 28px);
-}
-#driftExplorer .dr-card {
-  display: flex;
-  flex-direction: column;
-  background: #fffdf8;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: clamp(14px, 1.6cqi, 20px);
-  box-shadow: 0 1px 0 var(--line), 0 10px 24px -18px rgb(25 62 53 / 0.45);
-}
-#driftExplorer .dr-card .dr-head {
-  display: grid;
-  grid-template-columns: 1fr 1fr auto;
-  align-items: start;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-#driftExplorer .dr-card .dr-head p {
-  margin: 0;
-  font: 560 1.22rem/1.15 var(--display);
-  letter-spacing: -0.02em;
-}
-#driftExplorer .dr-card .dr-head p:nth-child(2) {
-  color: color-mix(in srgb, var(--tone) 80%, #000);
-}
-#driftExplorer .dr-card .dr-head span {
+#driftExplorer .dr-map svg {
   display: block;
-  margin-bottom: 4px;
-  font: 600 0.7rem/1.2 Plex, Arial, sans-serif;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  overflow: visible;
+}
+#driftExplorer .dr-land {
+  fill: #dce2d8;
+}
+#driftExplorer .dr-dot {
+  fill: var(--tone);
+}
+/* Reasons that name one of the 56 other cultures stay light, so the named piles stand out. */
+#driftExplorer .dr-dot.other {
+  fill: var(--soft);
+}
+#driftExplorer .picked .dr-dot {
+  fill: var(--faint);
+}
+#driftExplorer .picked .dr-dot.on {
+  fill: var(--dark);
+}
+#driftExplorer .dr-map text {
+  font: 13px Plex, Arial, sans-serif;
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+#driftExplorer .dr-map.phone text {
+  font-size: 11px;
+}
+#driftExplorer .dr-origins text {
+  fill: var(--mute);
+}
+#driftExplorer .dr-pile {
+  cursor: pointer;
+  outline: none;
+}
+#driftExplorer .dr-pile text {
+  font-weight: 600;
+  fill: var(--ink);
+}
+#driftExplorer .dr-pile text.it {
+  font-style: italic;
+}
+#driftExplorer .dr-pile.on text {
+  fill: var(--dark);
+}
+#driftExplorer .dr-hit {
+  fill: transparent;
+}
+#driftExplorer .dr-pile:focus-visible .dr-hit {
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+  stroke-dasharray: 3 3;
+}
+#driftExplorer .dr-play {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 14px;
+  max-width: 560px;
+  margin-top: 16px;
+}
+#driftExplorer .dr-play button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--tone);
+  color: #fff;
+  cursor: pointer;
+}
+#driftExplorer .dr-play button svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+#driftExplorer .dr-play input {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--tone);
+}
+#driftExplorer .dr-ends {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  font: 0.8rem/1.2 Plex, Arial, sans-serif;
   color: var(--mute);
 }
-/* A round postmark carries the count. */
-#driftExplorer .dr-stamp {
-  display: grid;
-  place-content: center;
-  width: 64px;
-  aspect-ratio: 1;
-  border: 2px solid color-mix(in srgb, var(--tone) 70%, transparent);
-  border-radius: 50%;
-  outline: 1px dashed color-mix(in srgb, var(--tone) 45%, transparent);
-  outline-offset: 3px;
-  rotate: -8deg;
-  text-align: center;
-  font: 600 0.62rem/1.1 Plex, Arial, sans-serif;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--tone) 80%, #000);
+#driftExplorer .dr-say {
+  max-width: 62ch;
+  min-height: 3em;
+  margin: 14px 0 0;
+  color: var(--body);
 }
-#driftExplorer .dr-stamp b {
-  font: 600 1.45rem/1 var(--display);
-  letter-spacing: -0.02em;
+#driftExplorer .dr-say b {
+  color: var(--dark);
+}
+#driftExplorer .dr-example {
+  max-width: 720px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+#driftExplorer .dr-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+#driftExplorer .dr-top p {
+  margin: 0;
+  font: 0.9rem/1.3 Plex, Arial, sans-serif;
+  color: var(--mute);
+}
+#driftExplorer .dr-top b {
+  color: var(--ink);
+}
+#driftExplorer .dr-top button {
+  padding: 7px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  font: 600 0.88rem/1.2 Plex, Arial, sans-serif;
+  color: var(--ink);
+  cursor: pointer;
+}
+#driftExplorer .dr-top button:hover,
+#driftExplorer .dr-top button:focus-visible {
+  border-color: var(--tone);
 }
 #driftExplorer .dr-frames {
   display: grid;
@@ -83,12 +164,9 @@
 #driftExplorer .dr-frames figcaption {
   margin: 6px 0 0;
   font: 500 0.74rem/1.3 Plex, Arial, sans-serif;
-  letter-spacing: 0;
-  text-transform: none;
   color: var(--mute);
 }
 #driftExplorer blockquote {
-  flex: 1;
   margin: 0;
   padding-left: 12px;
   border-left: 3px solid color-mix(in srgb, var(--tone) 55%, transparent);
@@ -99,27 +177,4 @@
   margin: 10px 0 0;
   font: 500 0.74rem/1.3 Plex, Arial, sans-serif;
   color: var(--mute);
-}
-#driftExplorer .dr-more {
-  margin-top: clamp(18px, 2.4cqi, 30px);
-}
-#driftExplorer .dr-more summary {
-  cursor: pointer;
-  width: fit-content;
-  margin-bottom: 16px;
-  padding: 8px 16px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font: 600 0.9rem/1.2 Plex, Arial, sans-serif;
-  color: var(--ink);
-}
-#driftExplorer .dr-more summary:hover,
-#driftExplorer .dr-more summary:focus-visible {
-  border-color: var(--tone);
-}
-#driftExplorer .dr-note {
-  margin: 18px 0 0;
-  font: 0.88rem/1.5 Plex, Arial, sans-serif;
-  color: var(--mute);
-  max-width: 70ch;
 }
