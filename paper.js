@@ -1,7 +1,6 @@
 import { destinations } from './authors.js'
 import { $, modal, science } from './ui.js'
 import { drawCoverage } from './coverage.js'
-import { showMarks } from './partners.js'
 import { loadRecordings, showPaperLink } from './release.js'
 import { reviewStories } from './media.js'
 
@@ -51,16 +50,6 @@ function linkedName(name) {
   const [url, label = 'Homepage'] = destination
   return `<a href="${url}" title="${label}" aria-label="${name} · ${label}" target="_blank" rel="noopener noreferrer">${name}</a>`
 }
-showMarks($('#logoGrid'), (institution) => {
-  const people = data.authors.filter((author) =>
-    author.affiliations.some((id) => data.affiliations[id].split(', ').includes(institution)),
-  )
-  modal(
-    `<h2 id="dialogTitle">${institution}</h2>
-     <div class="names">${people.map((person) => `<span>${linkedName(person.name)}</span>`).join('')}</div>`,
-    'institutionModal',
-  )
-})
 const names = data.authors
   .map(
     (a) =>

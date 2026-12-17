@@ -6,7 +6,7 @@
 
 /* Dark circles always encode regions. Lighter bars always encode activities. */
 .mw-coverage .cv-region-0 {
-  --cv-hue: #a2460b;
+  --cv-hue: #c07a00;
 }
 .mw-coverage .cv-region-1 {
   --cv-hue: #3146a4;
@@ -24,7 +24,7 @@
   --cv-hue: #be332d;
 }
 .mw-coverage .cv-region-6 {
-  --cv-hue: #63288e;
+  --cv-hue: #5b4636;
 }
 
 .mw-coverage .cv-color-0 {
