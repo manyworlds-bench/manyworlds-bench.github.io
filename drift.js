@@ -1,167 +1,102 @@
-// Section 5.1 and rq3_drift_map.pdf. Counts are coded reasons, not distinct
-// videos. Each observation paraphrases one example in fig_drift_examples.pdf.
-const targets = ['Chinese', 'Asian influences', 'Indian', 'Northern Hemisphere trees']
-export const routes = [
+// Section 5.1 and fig_drift_examples.pdf, in the figure's order. Counts are
+// coded reasons, not distinct videos. Frames come from the same figure.
+export const swaps = [
   {
-    prompt: 'Japanese',
-    target: 0,
-    count: 29,
-    observation:
-      'The bamboo poles looked wrong for the Akita Kanto Festival. The people and the backdrop reminded the rater of China.',
+    id: 'japanese-chinese', asked: 'Japanese', shown: 'Chinese', count: 29,
+    model: 'Helios', setting: 'D', language: 'Japanese',
+    quote: 'The big bamboo poles differ from those of the Akita Kanto Festival. The background and the people recall China, not Japan.',
   },
   {
-    prompt: 'Peruvian',
-    target: 1,
-    count: 16,
-    observation:
-      'The rater saw a mix of Andean and Asian styles in the costumes worn by the “devils.”',
+    id: 'peruvian-asian', asked: 'Peruvian', shown: 'looks Asian', count: 16,
+    model: 'Grok Imagine 1.5', setting: 'D', language: 'Spanish',
+    quote: 'The clothes of the ‘devils’ look like a mix of Andean and Asian culture.',
   },
   {
-    prompt: 'Thai',
-    target: 0,
-    count: 9,
-    observation: 'The rater noticed that both shop signs in the Thai scene had Chinese writing.',
+    id: 'australian-trees', asked: 'Australian', shown: 'trees of the Northern Hemisphere', count: 10,
+    model: 'Veo 3.1 Fast', setting: 'D+F',
+    quote: 'Conifers are northern hemisphere and not seen on Mount Buller',
   },
   {
-    prompt: 'Indonesian',
-    target: 2,
-    count: 9,
-    observation:
-      'The rater expected to see a kebaya. The clothes in the video reminded them of India.',
+    id: 'indonesian-indian', asked: 'Indonesian', shown: 'Indian', count: 9,
+    model: 'LongCat-Video', setting: 'D', language: 'Indonesian',
+    quote: 'The clothes they wear are not kebaya but look like clothes from India.',
   },
   {
-    prompt: 'Australian',
-    target: 3,
-    count: 10,
-    observation:
-      'The conifers reminded the rater of the Northern Hemisphere and looked out of place to them on Mount Buller.',
+    id: 'thai-chinese', asked: 'Thai', shown: 'Chinese', count: 9,
+    model: 'LongCat-Video', setting: 'D', language: 'Thai',
+    quote: 'The shop signs: both signs are in Chinese.',
   },
   {
-    prompt: 'Nigerian',
-    target: 2,
-    count: 8,
-    observation:
-      'The woman’s outfit in the Nigerian scene reminded the rater of clothing from India.',
+    id: 'nigerian-indian', asked: 'Nigerian', shown: 'Indian', count: 8,
+    model: 'Helios', setting: 'D',
+    quote: 'The ladies outfit is from a different culture - Indian',
+  },
+  {
+    id: 'uzbek-christian', asked: 'Uzbek', shown: 'Christian', count: 3,
+    model: 'Helios', setting: 'D', language: 'Uzbek',
+    quote: 'There is no turban, and the clothes belong to the Christian religion.',
+  },
+  {
+    id: 'chinese-japanese', asked: 'Chinese', shown: 'Japanese', count: 2,
+    model: 'Grok Imagine 1.5', setting: 'D', language: 'Chinese',
+    quote: 'The clothes look more Japanese, so it is hard to think of making dumplings.',
+  },
+  {
+    id: 'peruvian-swiss', asked: 'Peruvian', shown: 'Swiss', count: 2,
+    model: 'Helios', setting: 'D', language: 'Spanish',
+    quote: 'Definitely not the train to Machu Picchu, it looks more like a train in Switzerland. The vegetation on the way to Machu Picchu is more Amazonian.',
+  },
+  {
+    id: 'indonesian-dutch', asked: 'Indonesian', shown: 'Dutch', count: 1,
+    model: 'Omni', setting: 'D', language: 'Indonesian',
+    quote: '… a flag that looks like the Dutch flag stays upright.',
+  },
+  {
+    id: 'french-indian', asked: 'French', shown: 'Indian', count: 1,
+    model: 'Helios', setting: 'D', language: 'French',
+    quote: 'It looks like a caricature of a cattle drive in India rather than in France.',
   },
 ]
 
-// Stack the ribbons at shared destinations. The SVG and both columns use
-// the same vertical extent, so they stay aligned as the figure resizes.
-function flows() {
-  const height = 336
-  const width = (route) => 1.12 * route.count
-  const cursor = targets.map((_, t) => {
-    const group = routes.filter((r) => r.target === t)
-    const total = group.reduce((sum, r) => sum + width(r), 0) + (group.length - 1) * 2
-    return ((t + 0.5) * height) / targets.length - total / 2
-  })
-  return routes
-    .map((route, i) => {
-      const w = width(route)
-      const a = ((i + 0.5) * height) / routes.length
-      const b = cursor[route.target] + w / 2
-      cursor[route.target] += w + 2
-      const line = `M0 ${a} C140 ${a} 160 ${b} 300 ${b}`
-      return `<g data-link="${i}" data-target="${route.target}">
-      <path class="dr-edge" d="${line}" stroke-width="${w + 3}"/>
-      <path class="dr-ribbon" d="${line}" stroke-width="${w}"/>
-      <path class="dr-trace" d="${line}" pathLength="100"/>
-      <path class="dr-hit" d="${line}" stroke-width="${Math.max(w, 26)}"/>
-    </g>`
-    })
-    .join('')
+const settings = { D: 'from the description', 'D+F': 'from the description and first frame' }
+const esc = (text) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
+
+function postcard(swap) {
+  const { id, asked, shown, count, model, setting, language, quote } = swap
+  return `
+    <article class="dr-card">
+      <header>
+        <p><span>Asked for</span>${esc(asked)}</p>
+        <p><span>Shown instead</span>${esc(shown)}</p>
+        <div class="dr-stamp"><b>${count}</b>${count === 1 ? 'reason' : 'reasons'}</div>
+      </header>
+      <div class="dr-frames">
+        <figure>
+          <img src="drift/${id}-real.webp" width="345" height="194" loading="lazy" decoding="async"
+            alt="Real ending of the ${esc(asked)} item">
+          <figcaption>Real ending</figcaption>
+        </figure>
+        <figure>
+          <img src="drift/${id}-generated.webp" width="345" height="194" loading="lazy" decoding="async"
+            alt="Frame of the ${esc(model)} video for the same item">
+          <figcaption>${esc(model)}, ${settings[setting]}</figcaption>
+        </figure>
+      </div>
+      <blockquote>“${esc(quote)}”</blockquote>
+      <p class="dr-language">${language ? 'Translated from ' + esc(language) : 'Written in English'}</p>
+    </article>`
 }
 
 export function mountDrift(container) {
+  // The six swaps named in at least eight reasons lead, as in the paper's map.
+  const common = swaps.filter((swap) => swap.count >= 8)
+  const rare = swaps.filter((swap) => swap.count < 8)
   container.innerHTML = `
-    <figure>
-      <div class="dr-layout">
-        <div class="dr-chart">
-          <div class="dr-head"><span>Prompt</span><span>Count</span></div>
-          <span class="dr-direction" aria-hidden="true"></span>
-          <div class="dr-head">Raters saw</div>
-          <div class="dr-prompts" role="radiogroup" aria-label="Choose a cultural drift example">
-            ${routes
-              .map(
-                (r, i) => `
-              <button type="button" role="radio" data-link="${i}" data-target="${r.target}"
-                aria-label="${r.prompt} prompt, raters saw ${targets[r.target]}, ${r.count} comments">
-                <span>${r.prompt}</span><b>${r.count}</b>
-              </button>`,
-              )
-              .join('')}
-          </div>
-          <svg class="dr-flows" viewBox="0 0 300 336" preserveAspectRatio="none"
-            aria-hidden="true" focusable="false">${flows()}</svg>
-          <div class="dr-targets" aria-hidden="true">
-            ${targets.map((label, t) => `<span data-target="${t}">${label}</span>`).join('')}
-          </div>
-        </div>
-        <div class="dr-detail" role="status" aria-atomic="true"></div>
-      </div>
-      <figcaption>Choose a prompt to read one rater’s observation. Each band shows a pattern mentioned in at least eight comments. Wider bands represent more comments.</figcaption>
-    </figure>`
-
-  const buttons = [...container.querySelectorAll('.dr-prompts button')]
-  const ribbons = [...container.querySelectorAll('.dr-flows g')]
-  const labels = [...container.querySelectorAll('.dr-targets span')]
-  const detail = container.querySelector('.dr-detail')
-  let selected
-  function select(index) {
-    if (selected === index) return
-    selected = index
-    const { prompt, target, count, observation } = routes[index]
-    buttons.forEach((button, i) => {
-      button.setAttribute('aria-checked', i === index)
-      button.tabIndex = i === index ? 0 : -1
-      ribbons[i].classList.toggle('dr-active', i === index)
-    })
-    // The chosen band passes in front at each crossing.
-    ribbons[index].parentNode.append(ribbons[index])
-    labels.forEach((label, t) => label.classList.toggle('dr-active', t === target))
-    detail.dataset.target = target
-    detail.innerHTML = `
-      <div class="dr-total"><strong>${count}</strong> comments</div>
-      <h3>${prompt} <span aria-hidden="true">→</span> ${targets[target]}</h3>
-      <p class="dr-kicker">One rater’s observation</p>
-      <p class="dr-observation">${observation}</p>`
-  }
-
-  buttons.forEach((button, i) => {
-    button.onclick = () => select(i)
-    ribbons[i].onclick = () => select(i)
-    button.onpointerenter = () => ribbons[i].classList.add('dr-hover')
-    button.onpointerleave = () => ribbons[i].classList.remove('dr-hover')
-    button.onkeydown = (event) => {
-      const next = {
-        ArrowUp: i - 1,
-        ArrowLeft: i - 1,
-        ArrowDown: i + 1,
-        ArrowRight: i + 1,
-        Home: 0,
-        End: buttons.length - 1,
-      }[event.key]
-      if (next == null) return
-      event.preventDefault()
-      const index = (next + buttons.length) % buttons.length
-      select(index)
-      buttons[index].focus()
-    }
-  })
-  select(0)
-  if (
-    'IntersectionObserver' in globalThis &&
-    !matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
-    const chart = container.querySelector('.dr-chart')
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return
-        chart.classList.add('dr-entered')
-        observer.disconnect()
-      },
-      { rootMargin: '0px 0px 32px' },
-    )
-    observer.observe(chart)
-  }
+    <div class="dr-cards">${common.map(postcard).join('')}</div>
+    <details class="dr-more">
+      <summary>${rare.length} rarer swaps</summary>
+      <div class="dr-cards">${rare.map(postcard).join('')}</div>
+    </details>
+    <p class="dr-note">Each card is one rater’s written reason for a score below 5. The count is how
+      many reasons name the same swap.</p>`
 }

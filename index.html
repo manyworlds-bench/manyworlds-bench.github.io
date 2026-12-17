@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="examples.css" />
     <link rel="stylesheet" href="benchmark.css" />
     <link rel="stylesheet" href="drift.css" />
+    <link rel="stylesheet" href="scenes.css" />
     <link rel="stylesheet" href="coverage.css" />
   </head>
   <body>
@@ -139,7 +140,7 @@
             <dl class="wrap">
               <div>
                 <dt>Video clips</dt>
-                <dd>10,089</dd>
+                <dd>10,220</dd>
               </div>
               <div>
                 <dt>Cultures</dt>
@@ -151,53 +152,61 @@
               </div>
               <div>
                 <dt>Human raters</dt>
-                <dd>640</dd>
+                <dd>694</dd>
               </div>
               <div>
                 <dt>Ratings collected</dt>
-                <dd>27,885</dd>
+                <dd>29,746</dd>
               </div>
             </dl>
           </div>
           <div class="wrap section">
-            <div class="eyebrow">01: Data</div>
-            <h2 id="dataHeading">How an event becomes a test</h2>
-            <p class="lead">
-              People from each culture choose events, find footage and describe the action in their
-              own language. Follow the process with an illustrated ferry crossing in Sydney Harbour.
-            </p>
+            <header class="scene" data-scene="01">
+              <div class="eyebrow">01: Data</div>
+              <h2 id="dataHeading">Built with each culture</h2>
+              <p class="lead">
+                People from each culture choose events, find footage and describe the action in their
+                own language. Follow the process with an illustrated ferry crossing in Sydney Harbour.
+              </p>
+            </header>
             <div id="pipeline"></div>
             <div id="collection">
-              <h3>10,089 clips across 21 cultures</h3>
+              <h3>10,220 clips across 21 cultures</h3>
               <p class="lead">Select a place or an event category to explore the collection.</p>
               <div id="coverage"></div>
             </div>
           </div>
         </section>
         <section class="wrap section chapter" id="generators">
-          <div class="eyebrow">02: Generator</div>
-          <h2>What does a single frame change?</h2>
-          <p class="lead">
-            We tell the model how the scene starts and what happens next. Try adding the last
-            frame before the cut. What does the model still miss?
-          </p>
+          <header class="scene" data-scene="02">
+            <div class="eyebrow">02: Generator</div>
+            <h2>A real first frame lifts the culture, not the event</h2>
+            <p class="lead">
+              We tell the model how the scene starts and what happens next. Try adding the last
+              frame before the cut. What does the model still miss?
+            </p>
+          </header>
           <div id="generatorExample"></div>
         </section>
         <section class="wrap section chapter" id="judge">
-          <div class="eyebrow">03: Judge</div>
-          <h2>Who notices when the rhythm breaks?</h2>
-          <p class="lead">
-            Raters from the culture watch endings without knowing which are real. They score
-            cultural fit, how closely the action follows the prompt, continuity and physical
-            plausibility.
-          </p>
+          <header class="scene" data-scene="03">
+            <div class="eyebrow">03: Judge</div>
+            <h2>AI judges cannot yet replace native raters</h2>
+            <p class="lead">
+              Raters from the culture watch endings without knowing which are real. They score
+              cultural fit, how closely the action follows the prompt, continuity and physical
+              plausibility.
+            </p>
+          </header>
           <div id="judgeExample"></div>
         </section>
         <section class="wrap section chapter" id="results" aria-labelledby="resultsHeading">
-          <div class="eyebrow">04: Main Results</div>
-          <h2 id="resultsHeading">Where do video models go wrong?</h2>
-          <p class="lead">A scene can look right even when the action is wrong. We chose clips
-            that show specific mistakes. These results cover the wider evaluation across 20 cultures.</p>
+          <header class="scene" data-scene="04">
+            <div class="eyebrow">04: Main Results</div>
+            <h2 id="resultsHeading">Generators show the culture but miss the event</h2>
+            <p class="lead">A scene can look right even when the action is wrong. We chose clips
+              that show specific mistakes. These results cover the wider evaluation across 20 cultures.</p>
+          </header>
           <div id="findings"></div>
           <div id="models" aria-labelledby="modelsHeading" role="region">
             <h3 id="modelsHeading">Compare models</h3>
@@ -205,13 +214,15 @@
           </div>
         </section>
         <section class="wrap section chapter" id="drift">
-          <div class="eyebrow">Cultural drift</div>
-          <h2>Which culture did the raters see?</h2>
-          <p class="lead">
-            Even when the prompt named a culture, raters sometimes recognized another one. Across 16
-            generators, 528 comments described cultural drift. In 242 of those comments, raters
-            named what they saw instead, most often Chinese or Indian culture.
-          </p>
+          <header class="scene" data-scene="05">
+            <div class="eyebrow">05: Cultural drift</div>
+            <h2>Drift most often goes to the biggest neighbour</h2>
+            <p class="lead">
+              Every prompt names the culture. Still, in 684 written reasons across the 15 generators,
+              native raters say the video shows another culture. In 321 of them (47%), they name the
+              culture they see instead.
+            </p>
+          </header>
           <div id="driftExplorer"></div>
         </section>
       </article>

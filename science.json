@@ -69,35 +69,35 @@
     {
       "name": "Oscar Moreno Veliz",
       "affiliations": [
-        9
+        21
       ],
       "core": false
     },
     {
       "name": "Arturo Oncevay",
       "affiliations": [
-        10
+        21
       ],
       "core": false
     },
     {
       "name": "Jan Christian Blaise Cruz",
       "affiliations": [
-        11
+        9
       ],
       "core": false
     },
     {
       "name": "Gayuh Tri Rahutami",
       "affiliations": [
-        23
+        21
       ],
       "core": false
     },
     {
       "name": "Junior Cedric Tonga",
       "affiliations": [
-        11
+        9
       ],
       "core": false
     },
@@ -111,70 +111,70 @@
     {
       "name": "Intan Maharani",
       "affiliations": [
-        12
+        10
       ],
       "core": false
     },
     {
       "name": "Jonibek Mansurov",
       "affiliations": [
-        11
+        9
       ],
       "core": false
     },
     {
       "name": "Sherrie Shen",
       "affiliations": [
-        13
+        11
       ],
       "core": false
     },
     {
       "name": "Diana Turmakhan",
       "affiliations": [
-        11
+        9
       ],
       "core": false
     },
     {
       "name": "Rochelle Choenni",
       "affiliations": [
-        14
+        12
       ],
       "core": false
     },
     {
       "name": "Atnafu Lambebo Tonja",
       "affiliations": [
-        16
+        13
       ],
       "core": false
     },
     {
       "name": "David Anugraha",
       "affiliations": [
-        17
+        14
       ],
       "core": false
     },
     {
       "name": "Anku Rani",
       "affiliations": [
-        18
+        15
       ],
       "core": false
     },
     {
       "name": "Simran Khanuja",
       "affiliations": [
-        19
+        16
       ],
       "core": false
     },
     {
       "name": "Jivitesh Jain",
       "affiliations": [
-        19
+        16
       ],
       "core": false
     },
@@ -188,7 +188,7 @@
     {
       "name": "Euan Wielewski",
       "affiliations": [
-        20
+        17
       ],
       "core": false
     },
@@ -196,21 +196,21 @@
       "name": "David Ifeoluwa Adelani",
       "affiliations": [
         2,
-        15
+        18
       ],
       "core": false
     },
     {
       "name": "Alham Fikri Aji",
       "affiliations": [
-        11
+        9
       ],
       "core": false
     },
     {
       "name": "Shamsuddeen Hassan Muhammad",
       "affiliations": [
-        21,
+        19,
         7
       ],
       "core": false
@@ -218,7 +218,7 @@
     {
       "name": "Antoine Bosselut",
       "affiliations": [
-        22
+        19
       ],
       "core": false
     },
@@ -232,7 +232,7 @@
     {
       "name": "Edoardo M. Ponti",
       "affiliations": [
-        21
+        20
       ],
       "core": true
     }
@@ -246,21 +246,19 @@
     "6": "Università della Svizzera italiana",
     "7": "Bayero University Kano",
     "8": "Bohai University",
-    "9": "Queen Mary University of London",
-    "10": "JPMorgan AI Research",
-    "11": "MBZUAI",
-    "12": "Monash University",
-    "13": "University of Southern California",
-    "14": "University of Amsterdam",
-    "15": "Canada CIFAR AI Chair",
-    "16": "University College London",
-    "17": "Stanford University",
-    "18": "Massachusetts Institute of Technology",
-    "19": "Carnegie Mellon University",
-    "20": "NatWest Group",
-    "21": "Imperial College London",
-    "22": "EPFL",
-    "23": "Independent researcher"
+    "9": "MBZUAI",
+    "10": "Monash University",
+    "11": "University of Southern California",
+    "12": "University of Amsterdam",
+    "13": "University College London",
+    "14": "Stanford University",
+    "15": "Massachusetts Institute of Technology",
+    "16": "Carnegie Mellon University",
+    "17": "NatWest Group",
+    "18": "Canada CIFAR AI Chair",
+    "19": "EPFL",
+    "20": "Imperial College London",
+    "21": "Independent researcher"
   },
   "bibtex": "@misc{adilazuarda2026manyworlds,\n  title = {{ManyWorlds: Generating and Judging Videos from Multiple Cultures and Environments}},\n  author = {Farid Adilazuarda and\n            Damaris Stephanie Ndjebayi and\n            Saksorn Ruangtanusak and\n            Aulia Adila and\n            Abdelrahman Sadallah and\n            Peerat Limkonchotiwat and\n            Saminu Mohammad Aliyu and\n            Nina Gregorio and\n            Taiyang Guo and\n            Oscar {Moreno Veliz} and\n            Arturo Oncevay and\n            Jan Christian Blaise Cruz and\n            Gayuh Tri Rahutami and\n            Junior Cedric Tonga and\n            Gilleasbuig Peterson and\n            Intan Maharani and\n            Jonibek Mansurov and\n            Sherrie Shen and\n            Diana Turmakhan and\n            Rochelle Choenni and\n            Atnafu Lambebo Tonja and\n            David Anugraha and\n            Anku Rani and\n            Simran Khanuja and\n            Jivitesh Jain and\n            Lonneke van der Plas and\n            Euan Wielewski and\n            David Ifeoluwa Adelani and\n            Alham Fikri Aji and\n            Shamsuddeen Hassan Muhammad and\n            Antoine Bosselut and\n            Alexandra Birch-Mayne and\n            Edoardo M. Ponti},\n  year = {2026},\n  note = {Preprint}\n}",
   "cultures": [
@@ -271,9 +269,9 @@
       "languages": "Spanish",
       "script": "Latin",
       "subcultures": 10,
-      "public": 259,
+      "public": 251,
       "dev": 100,
-      "test": 143,
+      "test": 151,
       "clips": 502
     },
     {
@@ -283,9 +281,9 @@
       "languages": "Dutch",
       "script": "Latin",
       "subcultures": 6,
-      "public": 91,
+      "public": 89,
       "dev": 0,
-      "test": 66,
+      "test": 68,
       "clips": 157
     },
     {
@@ -295,9 +293,9 @@
       "languages": "French",
       "script": "Latin",
       "subcultures": 20,
-      "public": 595,
+      "public": 587,
       "dev": 100,
-      "test": 262,
+      "test": 270,
       "clips": 957
     },
     {
@@ -307,9 +305,9 @@
       "languages": "British English",
       "script": "Latin",
       "subcultures": 15,
-      "public": 157,
+      "public": 155,
       "dev": 100,
-      "test": 80,
+      "test": 82,
       "clips": 337
     },
     {
@@ -319,9 +317,9 @@
       "languages": "American English",
       "script": "Latin",
       "subcultures": 20,
-      "public": 87,
-      "dev": 30,
-      "test": 65,
+      "public": 43,
+      "dev": 100,
+      "test": 39,
       "clips": 182
     },
     {
@@ -331,9 +329,9 @@
       "languages": "Hausa",
       "script": "Latin",
       "subcultures": 18,
-      "public": 556,
+      "public": 544,
       "dev": 100,
-      "test": 344,
+      "test": 356,
       "clips": 1000
     },
     {
@@ -343,10 +341,10 @@
       "languages": "Kinyarwanda",
       "script": "Latin",
       "subcultures": 9,
-      "public": 573,
+      "public": 559,
       "dev": 103,
-      "test": 270,
-      "clips": 946
+      "test": 283,
+      "clips": 945
     },
     {
       "name": "Cameroonian",
@@ -355,9 +353,9 @@
       "languages": "Cameroon Pidgin, Tunen",
       "script": "Latin",
       "subcultures": 14,
-      "public": 131,
+      "public": 128,
       "dev": 100,
-      "test": 92,
+      "test": 95,
       "clips": 323
     },
     {
@@ -367,9 +365,9 @@
       "languages": "Amharic",
       "script": "Ethiopic",
       "subcultures": 11,
-      "public": 40,
-      "dev": 30,
-      "test": 32,
+      "public": 11,
+      "dev": 76,
+      "test": 15,
       "clips": 102
     },
     {
@@ -379,22 +377,22 @@
       "languages": "Egyptian Arabic",
       "script": "Arabic",
       "subcultures": 9,
-      "public": 559,
+      "public": 544,
       "dev": 107,
-      "test": 343,
+      "test": 358,
       "clips": 1009
     },
     {
       "name": "Turkish",
       "region": "North Africa and West Asia",
-      "terms": 88,
+      "terms": 87,
       "languages": "Turkish",
       "script": "Latin",
       "subcultures": 9,
-      "public": 174,
-      "dev": 30,
-      "test": 105,
-      "clips": 309
+      "public": 124,
+      "dev": 100,
+      "test": 84,
+      "clips": 308
     },
     {
       "name": "Gulf",
@@ -403,10 +401,22 @@
       "languages": "Hijazi, mixed Gulf, Najdi, other Saudi, Bahraini Arabic",
       "script": "Arabic",
       "subcultures": 10,
-      "public": 47,
-      "dev": 30,
-      "test": 30,
+      "public": 15,
+      "dev": 79,
+      "test": 13,
       "clips": 107
+    },
+    {
+      "name": "Indian",
+      "region": "Central and South Asia",
+      "terms": 75,
+      "languages": "Hindi, English, Telugu",
+      "script": "Devanagari, Latin, Telugu",
+      "subcultures": 17,
+      "public": 177,
+      "dev": 100,
+      "test": 64,
+      "clips": 341
     },
     {
       "name": "Uzbek",
@@ -421,27 +431,15 @@
       "clips": 219
     },
     {
-      "name": "Indian",
-      "region": "Central and South Asia",
-      "terms": 53,
-      "languages": "Hindi, English, Telugu",
-      "script": "Devanagari, Latin, Telugu",
-      "subcultures": 14,
-      "public": 65,
-      "dev": 100,
-      "test": 43,
-      "clips": 208
-    },
-    {
       "name": "Kazakh",
       "region": "Central and South Asia",
       "terms": 79,
       "languages": "Kazakh",
       "script": "Cyrillic",
       "subcultures": 6,
-      "public": 78,
-      "dev": 30,
-      "test": 42,
+      "public": 35,
+      "dev": 93,
+      "test": 22,
       "clips": 150
     },
     {
@@ -451,9 +449,9 @@
       "languages": "Indonesian",
       "script": "Latin",
       "subcultures": 19,
-      "public": 644,
+      "public": 639,
       "dev": 105,
-      "test": 325,
+      "test": 330,
       "clips": 1074
     },
     {
@@ -463,9 +461,9 @@
       "languages": "Chinese",
       "script": "Han",
       "subcultures": 18,
-      "public": 375,
+      "public": 346,
       "dev": 100,
-      "test": 245,
+      "test": 274,
       "clips": 720
     },
     {
@@ -475,9 +473,9 @@
       "languages": "Thai",
       "script": "Thai",
       "subcultures": 9,
-      "public": 340,
+      "public": 333,
       "dev": 100,
-      "test": 246,
+      "test": 253,
       "clips": 686
     },
     {
@@ -487,9 +485,9 @@
       "languages": "Filipino, English",
       "script": "Latin",
       "subcultures": 9,
-      "public": 233,
+      "public": 226,
       "dev": 100,
-      "test": 118,
+      "test": 125,
       "clips": 451
     },
     {
@@ -499,9 +497,9 @@
       "languages": "Japanese",
       "script": "Japanese",
       "subcultures": 9,
-      "public": 159,
+      "public": 155,
       "dev": 100,
-      "test": 74,
+      "test": 78,
       "clips": 333
     },
     {
@@ -511,68 +509,68 @@
       "languages": "Australian English",
       "script": "Latin",
       "subcultures": 23,
-      "public": 135,
+      "public": 134,
       "dev": 100,
-      "test": 82,
+      "test": 83,
       "clips": 317
     }
   ],
   "categories": [
     {
       "name": "Rituals, Ceremonies & Festivals",
-      "public": 1120,
-      "dev": 321,
-      "test": 619,
-      "clips": 2060
+      "public": 1154,
+      "dev": 360,
+      "test": 649,
+      "clips": 2163
     },
     {
       "name": "Performing Arts & Music",
-      "public": 1071,
-      "dev": 360,
-      "test": 614,
-      "clips": 2045
+      "public": 1029,
+      "dev": 408,
+      "test": 616,
+      "clips": 2053
     },
     {
       "name": "Food & Culinary Practices",
-      "public": 1002,
-      "dev": 297,
-      "test": 557,
-      "clips": 1856
+      "public": 899,
+      "dev": 406,
+      "test": 560,
+      "clips": 1865
     },
     {
       "name": "Sports, Games & Recreation",
-      "public": 642,
-      "dev": 139,
+      "public": 606,
+      "dev": 175,
       "test": 334,
       "clips": 1115
     },
     {
       "name": "Nature, Agriculture & Animal Life",
-      "public": 504,
-      "dev": 207,
-      "test": 306,
+      "public": 476,
+      "dev": 236,
+      "test": 305,
       "clips": 1017
     },
     {
       "name": "Social & Domestic Life",
-      "public": 476,
-      "dev": 143,
+      "public": 469,
+      "dev": 150,
       "test": 266,
       "clips": 885
     },
     {
       "name": "Vehicles, Transport & Mobility",
-      "public": 293,
-      "dev": 118,
-      "test": 179,
+      "public": 280,
+      "dev": 133,
+      "test": 177,
       "clips": 590
     },
     {
       "name": "Traditional Crafts & Skilled Making",
-      "public": 285,
-      "dev": 80,
-      "test": 156,
-      "clips": 521
+      "public": 277,
+      "dev": 95,
+      "test": 160,
+      "clips": 532
     }
   ]
 }

@@ -83,8 +83,8 @@ function renderFindings(root, { miss, openMean, judges }, followLink) {
     fillDots(groups[0], sports ? miss.sports : miss.all)
     groups[0].querySelector('span').textContent = sports ? 'API · sports & games' : 'API generators'
     events.querySelector('p').textContent = sports
-      ? 'For sports and games, nearly 3 in 10 description match scores were 1 or 2 out of 5. The 141 real endings cover all categories.'
-      : 'How closely did the action match the description? Scores of 1 or 2 out of 5 were over twice as common for API videos as for a separate set of 141 real endings.'
+      ? 'For sports and games, nearly 3 in 10 description match scores were 1 or 2 out of 5. The real endings cover all categories.'
+      : 'How closely did the action match the description? Scores of 1 or 2 out of 5 were almost twice as common for API videos as for the real endings.'
   })
   link(events, 'Explore API generators', 'api')
 

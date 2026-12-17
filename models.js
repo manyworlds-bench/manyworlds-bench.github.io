@@ -26,9 +26,6 @@ function metric(label, a, b, max) {
 
 function breakdown(model) {
   const judge = !model.text
-  if (judge && !model.physics)
-    return `<p>DeeptraceReward looks for signs that a video was generated. It did not score physical
-      errors, so there is no human detection rate to compare here.</p>`
   const rows = judge
     ? [metric('Physical errors', ...model.physics, 100),
         ...(model.continuity ? [metric('Continuity errors', ...model.continuity, 100)] : [])]
