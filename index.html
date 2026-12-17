@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="How well can video generators capture a cultural event? Explore 10,089 clips across 21 cultures and see what local raters notice in generated videos."
+    />
+    <meta name="theme-color" content="#fbf5e6" />
+    <!--preview-->
+    <link rel="icon" type="image/svg+xml" href="manyworlds.svg" />
+    <title>
+      ManyWorlds · Generating and Judging Videos from Multiple Cultures and Environments
+    </title>
+    <link rel="preload" as="font" type="font/woff2" href="news.woff2" crossorigin />
+    <link rel="preload" as="image" href="earth.jpg" />
+    <link rel="stylesheet" href="paper.css" />
+    <link rel="stylesheet" href="research.css" />
+    <link rel="stylesheet" href="pipeline.css" />
+    <link rel="stylesheet" href="examples.css" />
+    <link rel="stylesheet" href="benchmark.css" />
+    <link rel="stylesheet" href="drift.css" />
+    <link rel="stylesheet" href="coverage.css" />
+  </head>
+  <body>
+    <script src="shutter.js"></script>
+    <a href="#overview" class="skip">Skip to the overview</a>
+    <header>
+      <div class="mast wrap">
+        <a id="brand" href="#top" aria-label="ManyWorlds"
+          ><span class="wordmark"
+            ><img src="manyworlds.svg" alt="" /><span
+              >M<span>an</span><span>y</span><span>Wo</span><span>r</span><span>ld</span
+              ><span>s</span></span
+            ></span
+          ></a
+        >
+        <nav aria-label="Main navigation" id="nav">
+          <a href="#top" aria-current="location">Atlas</a>
+          <a href="#overview">Overview</a>
+          <a href="#dataset">Data</a>
+          <a href="#generators">Generators</a>
+          <a href="#judge">Judge</a>
+          <a href="#results">Results</a>
+          <a href="#drift">Cultural drift</a>
+        </nav>
+        <a class="citeLink button" href="#cite">Cite</a>
+        <button id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="nav">
+          Menu
+        </button>
+      </div>
+    </header>
+    <main>
+      <section id="top" tabindex="-1" aria-label="Interactive cultural atlas">
+        <div class="hero wrap">
+          <div id="intro">
+            <h1 id="fullTitle">
+              <span class="wordmark"
+                ><img src="manyworlds.svg" alt="" /><span
+                  >M<span>an</span><span>y</span><span>Wo</span><span>r</span><span>ld</span
+                  ><span>s</span></span
+                ></span
+              >
+              <span class="subtitle"
+                >Generating and Judging Videos from Multiple Cultures and Environments</span
+              >
+            </h1>
+            <div class="authorsBlock">
+              <div id="authors"></div>
+              <div class="authTools">
+                <span><img class="coreMark" src="manyworlds.svg" alt="" /> Core authors</span>
+                <button id="affiliations" class="under">View affiliations</button>
+              </div>
+            </div>
+            <div class="actions">
+              <a class="button primary" href="#overview"
+                >How it works <span aria-hidden="true">↓</span></a
+              >
+              <a href="#collection">Explore the data</a>
+            </div>
+          </div>
+          <div id="atlasSlot">
+            <div class="planet">
+              <div
+                id="world"
+                role="group"
+                aria-label="Interactive globe. Drag to rotate or select a culture label for a preview."
+              >
+                <div id="shade"></div>
+                <div id="tip">Opening the atlas…</div>
+                <div id="labels"></div>
+                <div id="preview" role="group" hidden>
+                  <span class="pair"><span>Real</span><span>Generated</span></span>
+                  <span class="sample"></span>
+                  <span class="event"></span>
+                </div>
+              </div>
+              <div id="controls" role="group" aria-label="Globe controls">
+                <button id="plus" aria-label="Zoom in" title="Zoom in">Zoom in</button>
+                <button id="minus" aria-label="Zoom out" title="Zoom out">Zoom out</button>
+                <button id="reset" aria-label="Reset globe" title="Reset globe">Reset</button>
+              </div>
+              <div class="hint">
+                <span id="gesture">Drag to rotate or select a culture</span>
+                <button id="tourStop" hidden>
+                  <span></span>
+                </button>
+                <button id="tourToggle" title="Pause tour">
+                  <span>Pause tour</span>
+                </button>
+              </div>
+              <a
+                id="floatButton"
+                href="#top"
+                aria-label="Back to the atlas"
+                title="Back to the atlas"
+                hidden
+              ></a>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="institutions" aria-labelledby="affiliationHeading">
+        <div class="wrap partners">
+          <h2 id="affiliationHeading">Author affiliations</h2>
+          <ul id="logoGrid"></ul>
+        </div>
+      </section>
+      <article>
+        <section class="wrap section overview" id="overview">
+          <div>
+            <div class="eyebrow">Overview</div>
+            <h2>Can a model finish the scene?</h2>
+          </div>
+          <p>
+            We hide the ending of a <a href="#dataset">real video</a> and ask
+            <a href="#generators">video generators</a> to recreate it from a description.
+            People who know the event <a href="#judge">judge the endings</a> and point out
+            details the models missed.
+          </p>
+        </section>
+        <section id="dataset" aria-labelledby="dataHeading">
+          <div class="stats">
+            <dl class="wrap">
+              <div>
+                <dt>Video clips</dt>
+                <dd>10,089</dd>
+              </div>
+              <div>
+                <dt>Cultures</dt>
+                <dd>21</dd>
+              </div>
+              <div>
+                <dt>Languages</dt>
+                <dd>30</dd>
+              </div>
+              <div>
+                <dt>Human raters</dt>
+                <dd>640</dd>
+              </div>
+              <div>
+                <dt>Ratings collected</dt>
+                <dd>27,885</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="wrap section">
+            <div class="eyebrow">01: Data</div>
+            <h2 id="dataHeading">How an event becomes a test</h2>
+            <p class="lead">
+              People from each culture choose events, find footage and describe the action in their
+              own language. Follow the process with an illustrated ferry crossing in Sydney Harbour.
+            </p>
+            <div id="pipeline"></div>
+            <div id="collection">
+              <h3>10,089 clips across 21 cultures</h3>
+              <p class="lead">Select a place or an event category to explore the collection.</p>
+              <div id="coverage"></div>
+            </div>
+          </div>
+        </section>
+        <section class="wrap section chapter" id="generators">
+          <div class="eyebrow">02: Generator</div>
+          <h2>What does a single frame change?</h2>
+          <p class="lead">
+            We tell the model how the scene starts and what happens next. Try adding the last
+            frame before the cut. What does the model still miss?
+          </p>
+          <div id="generatorExample"></div>
+        </section>
+        <section class="wrap section chapter" id="judge">
+          <div class="eyebrow">03: Judge</div>
+          <h2>Who notices when the rhythm breaks?</h2>
+          <p class="lead">
+            Raters from the culture watch endings without knowing which are real. They score
+            cultural fit, how closely the action follows the prompt, continuity and physical
+            plausibility.
+          </p>
+          <div id="judgeExample"></div>
+        </section>
+        <section class="wrap section chapter" id="results" aria-labelledby="resultsHeading">
+          <div class="eyebrow">04: Main Results</div>
+          <h2 id="resultsHeading">Where do video models go wrong?</h2>
+          <p class="lead">A scene can look right even when the action is wrong. We chose clips
+            that show specific mistakes. These results cover the wider evaluation across 20 cultures.</p>
+          <div id="findings"></div>
+          <div id="models" aria-labelledby="modelsHeading" role="region">
+            <h3 id="modelsHeading">Compare models</h3>
+            <div id="explorer"></div>
+          </div>
+        </section>
+        <section class="wrap section chapter" id="drift">
+          <div class="eyebrow">Cultural drift</div>
+          <h2>Which culture did the raters see?</h2>
+          <p class="lead">
+            Even when the prompt named a culture, raters sometimes recognized another one. Across 16
+            generators, 528 comments described cultural drift. In 242 of those comments, raters
+            named what they saw instead, most often Chinese or Indian culture.
+          </p>
+          <div id="driftExplorer"></div>
+        </section>
+      </article>
+    </main>
+    <footer id="cite">
+      <div class="wrap section">
+        <div class="resources">
+          <div class="bib">
+            <div>
+              <div class="links"><h2>Cite ManyWorlds</h2></div>
+              <button id="copy"><span aria-live="polite">Copy BibTeX</span></button>
+            </div>
+            <pre tabindex="0" id="bibtex"></pre>
+          </div>
+        </div>
+        <div class="bottom">
+          <span>ManyWorlds · 2026 preprint</span><a href="#top">Back to atlas</a>
+        </div>
+      </div>
+    </footer>
+    <dialog id="dialog" aria-labelledby="dialogTitle">
+      <button id="close" aria-label="Close">Close</button>
+      <div id="detail"></div>
+    </dialog>
+    <script type="module" src="paper.js"></script>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

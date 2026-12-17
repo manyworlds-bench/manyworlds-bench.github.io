@@ -1,0 +1,529 @@
+{
+  "generators": [
+    {
+      "id": "longcat-video",
+      "name": "LongCat-Video",
+      "group": "open",
+      "text": [
+        3.34,
+        2.43,
+        4.04,
+        3.64,
+        3.36
+      ],
+      "frame": [
+        4.33,
+        3.06,
+        3.81,
+        3.45,
+        3.66
+      ]
+    },
+    {
+      "id": "skyreels-v2",
+      "name": "SkyReels-V2",
+      "group": "open",
+      "text": [
+        3.31,
+        2.36,
+        3.28,
+        2.8,
+        2.94
+      ],
+      "frame": [
+        3.7,
+        2.36,
+        2.56,
+        2.36,
+        2.75
+      ]
+    },
+    {
+      "id": "helios",
+      "name": "Helios",
+      "group": "open",
+      "text": [
+        3.68,
+        2.2,
+        4.36,
+        3.97,
+        3.55
+      ],
+      "frame": [
+        4.39,
+        2.56,
+        4.12,
+        3.56,
+        3.66
+      ]
+    },
+    {
+      "id": "ltx-2-5",
+      "name": "LTX-2.5",
+      "group": "open",
+      "text": [
+        3.27,
+        2.06,
+        3.79,
+        3.37,
+        3.12
+      ],
+      "frame": [
+        3.99,
+        2.8,
+        3.9,
+        3.34,
+        3.51
+      ]
+    },
+    {
+      "id": "cosmos-predict2-5",
+      "name": "Cosmos-Predict2.5",
+      "group": "open",
+      "text": [
+        2.57,
+        1.79,
+        2.92,
+        2.55,
+        2.46
+      ],
+      "frame": [
+        3.18,
+        2.29,
+        2.84,
+        2.43,
+        2.68
+      ]
+    },
+    {
+      "id": "magi-1",
+      "name": "MAGI-1",
+      "group": "open",
+      "text": [
+        2.19,
+        1.48,
+        2.43,
+        1.87,
+        1.99
+      ],
+      "frame": [
+        3.87,
+        1.99,
+        2.58,
+        2.35,
+        2.7
+      ]
+    },
+    {
+      "id": "minimax-h3",
+      "name": "MiniMax-H3",
+      "group": "api",
+      "text": [
+        4.4,
+        4.2,
+        4.64,
+        4.5,
+        4.44
+      ],
+      "frame": [
+        4.67,
+        4.2,
+        4.67,
+        4.52,
+        4.51
+      ]
+    },
+    {
+      "id": "flux-3-video",
+      "name": "FLUX 3 Video",
+      "group": "api",
+      "text": [
+        4.32,
+        4.01,
+        4.52,
+        4.48,
+        4.33
+      ],
+      "frame": [
+        4.49,
+        4.04,
+        4.56,
+        4.33,
+        4.35
+      ]
+    },
+    {
+      "id": "seedance-2-5",
+      "name": "Seedance 2.5",
+      "group": "api",
+      "text": [
+        4.4,
+        3.96,
+        4.59,
+        4.61,
+        4.39
+      ],
+      "frame": [
+        4.09,
+        3.8,
+        4.18,
+        4.06,
+        4.03
+      ]
+    },
+    {
+      "id": "wan-3-0",
+      "name": "Wan 3.0",
+      "group": "api",
+      "text": [
+        4.46,
+        3.93,
+        4.52,
+        4.59,
+        4.38
+      ],
+      "frame": [
+        4.63,
+        4.1,
+        4.49,
+        4.54,
+        4.44
+      ]
+    },
+    {
+      "id": "omni",
+      "name": "Omni",
+      "group": "api",
+      "text": [
+        4.32,
+        3.91,
+        4.1,
+        4.09,
+        4.1
+      ],
+      "frame": [
+        4.59,
+        4.32,
+        4.16,
+        4.28,
+        4.34
+      ]
+    },
+    {
+      "id": "grok-imagine-1-5",
+      "name": "Grok Imagine 1.5",
+      "group": "api",
+      "text": [
+        4.41,
+        3.77,
+        4.54,
+        3.99,
+        4.18
+      ],
+      "frame": [
+        4.56,
+        4.19,
+        4.44,
+        4.34,
+        4.38
+      ]
+    },
+    {
+      "id": "kling-3-0",
+      "name": "Kling 3.0",
+      "group": "api",
+      "text": [
+        3.91,
+        3.74,
+        4.67,
+        4.32,
+        4.16
+      ],
+      "frame": [
+        4.47,
+        3.95,
+        4.61,
+        4.28,
+        4.33
+      ]
+    },
+    {
+      "id": "veo-3-1-fast",
+      "name": "Veo 3.1 Fast",
+      "group": "api",
+      "text": [
+        4.14,
+        3.59,
+        4.38,
+        3.89,
+        4.0
+      ],
+      "frame": [
+        4.44,
+        3.99,
+        4.12,
+        4.04,
+        4.15
+      ]
+    },
+    {
+      "id": "gen-4-5",
+      "name": "Gen-4.5",
+      "group": "api",
+      "text": [
+        3.85,
+        3.48,
+        4.13,
+        3.73,
+        3.79
+      ],
+      "frame": [
+        4.05,
+        3.57,
+        3.91,
+        3.52,
+        3.76
+      ]
+    },
+    {
+      "id": "sora-2",
+      "name": "Sora 2",
+      "group": "separate",
+      "text": [
+        4.77,
+        3.73,
+        4.41,
+        4.36,
+        4.32
+      ],
+      "frame": [
+        4.37,
+        3.62,
+        3.43,
+        4.09,
+        3.88
+      ]
+    }
+  ],
+  "judges": [
+    {
+      "id": "phyjudge-9b",
+      "name": "PhyJudge-9B",
+      "physics": [
+        43,
+        60
+      ],
+      "physicsThree": [
+        39,
+        69
+      ],
+      "continuity": [
+        39,
+        51
+      ],
+      "continuityThree": [
+        38,
+        46
+      ]
+    },
+    {
+      "id": "videocon-physics",
+      "name": "VideoCon-Physics",
+      "physics": [
+        39,
+        60
+      ],
+      "physicsThree": [
+        42,
+        69
+      ],
+      "continuity": null,
+      "continuityThree": null
+    },
+    {
+      "id": "videophy-2",
+      "name": "VideoPhy-2",
+      "physics": [
+        38,
+        60
+      ],
+      "physicsThree": [
+        34,
+        69
+      ],
+      "continuity": null,
+      "continuityThree": null
+    },
+    {
+      "id": "gemini-3-8-flash",
+      "name": "Gemini 3.8 Flash",
+      "physics": [
+        37,
+        60
+      ],
+      "physicsThree": [
+        38,
+        69
+      ],
+      "continuity": [
+        32,
+        53
+      ],
+      "continuityThree": [
+        28,
+        46
+      ]
+    },
+    {
+      "id": "unifiedreward-2-0",
+      "name": "UnifiedReward 2.0",
+      "physics": [
+        37,
+        60
+      ],
+      "physicsThree": [
+        36,
+        69
+      ],
+      "continuity": null,
+      "continuityThree": null
+    },
+    {
+      "id": "videoalign",
+      "name": "VideoAlign",
+      "physics": [
+        36,
+        60
+      ],
+      "physicsThree": [
+        31,
+        69
+      ],
+      "continuity": null,
+      "continuityThree": null
+    },
+    {
+      "id": "qwen3-vl-8b",
+      "name": "Qwen3-VL-8B",
+      "physics": [
+        33,
+        59
+      ],
+      "physicsThree": [
+        30,
+        70
+      ],
+      "continuity": [
+        20,
+        51
+      ],
+      "continuityThree": [
+        20,
+        47
+      ]
+    },
+    {
+      "id": "videoscore2",
+      "name": "VideoScore2",
+      "physics": [
+        31,
+        60
+      ],
+      "physicsThree": [
+        28,
+        69
+      ],
+      "continuity": null,
+      "continuityThree": null
+    },
+    {
+      "id": "qwen3-5-27b",
+      "name": "Qwen3.5-27B",
+      "physics": [
+        31,
+        60
+      ],
+      "physicsThree": [
+        29,
+        69
+      ],
+      "continuity": [
+        29,
+        51
+      ],
+      "continuityThree": [
+        30,
+        46
+      ]
+    },
+    {
+      "id": "hpsv3",
+      "name": "HPSv3",
+      "physics": [
+        30,
+        60
+      ],
+      "physicsThree": [
+        24,
+        69
+      ],
+      "continuity": [
+        23,
+        51
+      ],
+      "continuityThree": [
+        26,
+        46
+      ]
+    },
+    {
+      "id": "vbench",
+      "name": "VBench",
+      "physics": [
+        26,
+        60
+      ],
+      "physicsThree": [
+        29,
+        69
+      ],
+      "continuity": [
+        26,
+        51
+      ],
+      "continuityThree": [
+        29,
+        46
+      ]
+    },
+    {
+      "id": "deeptracereward",
+      "name": "DeeptraceReward",
+      "physics": null,
+      "physicsThree": null,
+      "continuity": null,
+      "continuityThree": null
+    }
+  ],
+  "openMean": {
+    "text": [
+      3.06,
+      2.05,
+      3.47,
+      3.03,
+      2.9
+    ],
+    "frame": [
+      3.91,
+      2.51,
+      3.3,
+      2.92,
+      3.16
+    ]
+  },
+  "miss": {
+    "all": 16.7,
+    "sports": 29.0,
+    "real": 7.8
+  }
+}
