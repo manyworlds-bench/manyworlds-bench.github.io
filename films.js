@@ -90,7 +90,7 @@ export default [
     "b": 10,
     "model": "stool",
     "title": "Bamileke prestige stool",
-    "note": "In the Cameroon Grassfields, carved stools can express rank. This study highlights the openwork support between seat and foot.",
+    "note": "In the Cameroon Grassfields, carved stools can express rank. This study shows the openwork support between seat and foot.",
     "source": "https://umaine.edu/hudsonmuseum/hudson-museum-scavenger-hunt/bamileki-stool/",
     "id": "mpr0KDLyU2k",
     "count": 323

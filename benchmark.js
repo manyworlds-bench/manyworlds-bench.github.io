@@ -84,9 +84,9 @@ function renderFindings(root, { miss, openMean, judges }, followLink) {
     groups[0].querySelector('span').textContent = sports ? 'API · sports & games' : 'API generators'
     events.querySelector('p').textContent = sports
       ? 'For sports and games, nearly 3 in 10 description match scores were 1 or 2 out of 5. The real endings cover all categories.'
-      : 'How closely did the action match the description? Scores of 1 or 2 out of 5 were almost twice as common for API videos as for the real endings.'
+      : 'Description match scores of 1 or 2 out of 5 were almost twice as common for API videos as for the real endings.'
   })
-  link(events, 'Explore API generators', 'api')
+  link(events, 'See API generators', 'api')
 
   toggle(frame, withFrame => {
     const scores = withFrame ? openMean.frame : openMean.text
@@ -98,7 +98,7 @@ function renderFindings(root, { miss, openMean, judges }, followLink) {
       ? 'Across six open models, one frame raised cultural fit by 0.85 points and description match by 0.46. Continuity and physical plausibility both fell slightly.'
       : 'Across six open models, the scene fit the culture better than the action matched the prompt. See what changes with a reference frame.'
   })
-  link(frame, 'Explore open generators', 'open')
+  link(frame, 'See open generators', 'open')
 
   const select = errors.querySelector('select')
   function updateJudge() {
@@ -110,7 +110,7 @@ function renderFindings(root, { miss, openMean, judges }, followLink) {
     })
     errors.querySelector('p').textContent =
       'The human rater caught more physical errors. We set the AI judge to accept the same share of physically plausible videos as the human rater.'
-    link(errors, 'Explore ' + judge.name, 'judges', judge.id)
+    link(errors, 'See ' + judge.name, 'judges', judge.id)
   }
   select.onchange = updateJudge
   updateJudge()
