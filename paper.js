@@ -90,19 +90,9 @@ const initialHash = location.hash
 const pipeline = $('#pipeline')
 const generator = $('#generatorExample')
 const judge = $('#judgeExample')
-const lead = $('#dataHeading + p')
-const judgeHeading = $('#judge h2')
-const initial = {
-  lead: lead.textContent,
-  judge: judgeHeading.textContent,
-}
 const chapters = Promise.all([import('./pipeline.js'), import('./examples.js')])
 async function renderStories(recordings) {
   const [{ mountPipeline }, { mountExamples }] = await chapters
-  lead.textContent = recordings
-    ? 'People from each culture choose events, find footage and describe the action in their own language. Follow a projection across the sails of the Sydney Opera House.'
-    : initial.lead
-  judgeHeading.textContent = recordings ? 'What do local raters notice?' : initial.judge
   mountPipeline(pipeline, recordings?.data)
   mountExamples(generator, judge, recordings)
 }

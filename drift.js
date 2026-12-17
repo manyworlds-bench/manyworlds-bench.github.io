@@ -94,9 +94,9 @@ export function mountDrift(container) {
   container.innerHTML = `
     <div class="dr-cards">${common.map(postcard).join('')}</div>
     <details class="dr-more">
-      <summary>${rare.length} rarer swaps</summary>
+      <summary>${rare.length} less common cases</summary>
       <div class="dr-cards">${rare.map(postcard).join('')}</div>
     </details>
     <p class="dr-note">Each card is one rater’s written reason for a score below 5. The count is how
-      many reasons name the same swap.</p>`
+      many reasons name the same two cultures.</p>`
 }

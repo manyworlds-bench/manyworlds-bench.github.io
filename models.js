@@ -73,8 +73,8 @@ export async function mountExplorer(root, { generators, judges }, publicRecordin
   root.innerHTML = `
     <div class="model-tools">
       <div class="model-types" role="group" aria-label="Model type">
-        <button type="button" data-kind="all">Generators <span>${generators.length}</span></button>
-        <button type="button" data-kind="judges">AI judges <span>${judges.length}</span></button>
+        <button type="button" data-kind="all">Generators</button>
+        <button type="button" data-kind="judges">AI judges</button>
       </div>
       <div class="result-switch" role="group" aria-label="Filter generators">
         ${Object.entries(filters).map(([id, name]) => `<button type="button" data-filter="${id}">${name}</button>`).join('')}
@@ -137,8 +137,8 @@ export async function mountExplorer(root, { generators, judges }, publicRecordin
     filter.hidden = judge
     options.forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.filter === group))
     root.querySelector('.model-intro').textContent = judge
-      ? 'How often did each judge catch a physical error? We counted a clip as flawed when the other raters gave it a mean score of 3 out of 5 or lower. Each pair uses the same clips.'
-      : 'We compared 15 generators on the same 200 prompts from 20 cultures. Each score averages four criteria on a five-point scale. Sora 2 ran separately on 20 prompts.'
+      ? 'Each row shows the share of physically flawed clips that the AI judge and a human rater caught, on the same clips. A clip counts as flawed when the other raters gave it a mean score of 3 out of 5 or lower.'
+      : 'We compared 15 generators on the same 200 prompts from 20 cultures. Each score averages four criteria on a five-point scale.'
     const header = judge
       ? '<span>Judge</span><span>AI judge</span><span>Human</span>'
       : '<span>Generator</span><span>Text only</span><span>Text + frame</span>'

@@ -452,7 +452,7 @@ canvas {
 }
 .stats dl {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   padding: clamp(25px, 1.95vw, 36px) 0;
   text-align: center;
 }
@@ -660,15 +660,11 @@ canvas {
     font-size: 1.42rem;
   }
   .stats dl {
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     row-gap: 20px;
   }
   .stats dl > div {
-    grid-column: span 2;
     gap: 3px;
-  }
-  .stats dl > div:nth-child(4) {
-    grid-column: 2 / span 2;
   }
   .stats dd {
     font-size: 2rem;

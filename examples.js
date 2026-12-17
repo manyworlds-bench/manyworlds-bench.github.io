@@ -100,14 +100,8 @@ function playDrawing(container, type) {
 }
 
 const hoopInputs = [
-  {
-    input: 'MAGI-1 replaces the wheel with two hoops.',
-    result: 'He holds one small red hoop. A second lies at his feet.',
-  },
-  {
-    input: 'MAGI-1 makes the performer float.',
-    result: 'The wheel falls flat on the pavement while the performer hangs in the air above it.',
-  },
+  { result: 'He holds one small red hoop. A second lies at his feet.' },
+  { result: 'The wheel falls flat on the pavement while the performer hangs in the air above it.' },
 ]
 
 function generatorExample(root, recording) {
@@ -118,8 +112,8 @@ function generatorExample(root, recording) {
         ${
           recording
             ? `<div class="ex-place">London, UK · Street performance</div>
-        <h3>What happened to the wheel?</h3>
-        <p>The performer spins inside a wheel taller than he is. Pause either generated ending and select <strong>Real footage</strong> to compare the same moment.</p>`
+        <h3>MAGI-1 gets the wheel wrong</h3>
+        <p>The performer spins inside a wheel taller than he is. Switch to <strong>Real footage</strong> to compare.</p>`
             : `<div class="ex-place">Japan · Preparing matcha</div>
         <h3>Two missing taps</h3>
         <p>The animation shows the action in the prompt. A woman tips matcha into a tea bowl, then taps the scoop against the rim twice.</p>`
@@ -134,11 +128,13 @@ function generatorExample(root, recording) {
       </div>
     </div>`
   const controls = root.querySelectorAll('.ex-switch button')
-  const switchInput = recording && comparison(root.querySelector('.ex-stage'), recording, [4, 5])
+  const switchInput = recording && comparison(root.querySelector('.ex-stage'), recording)
   const select = (index) => {
     const setting = recording ? hoopInputs[index] : settings[index]
     controls.forEach((btn, i) => btn.setAttribute('aria-pressed', i === index))
-    root.querySelector('.ex-observation strong').textContent = setting.input
+    const input = root.querySelector('.ex-observation strong')
+    input.textContent = setting.input ?? ''
+    input.hidden = !setting.input
     root.querySelector('.ex-observation p').textContent = setting.result
   }
   controls.forEach(
@@ -200,7 +196,7 @@ function judgeExample(root, recording) {
         </button>
         <div class="ex-ratings">
           <div id="${id}" hidden>
-            <strong>${recording ? `This Helios ending · Mean out of 5 from ${recording.n} local raters` : 'Description match for this Veo ending'}</strong>
+            <strong>${recording ? `This Helios ending · Mean out of 5 from ${recording.n} native raters` : 'Description match for this Veo ending'}</strong>
             ${rows(true)}
           </div>
           ${recording ? '' : `<div class="ex-blanks" aria-hidden="true">${rows(false)}</div>`}
@@ -217,7 +213,7 @@ function judgeExample(root, recording) {
     trigger.firstElementChild.textContent = panel.hidden ? 'Reveal scores' : 'Hide scores'
     trigger.lastElementChild.textContent = panel.hidden ? '+' : '−'
   }
-  if (recording) comparison(root.querySelector('.ex-stage'), recording, [3])
+  if (recording) comparison(root.querySelector('.ex-stage'), recording)
   else playDrawing(root, 'cheraw')
 }
 

@@ -160,8 +160,7 @@
     transform: scaleY(0.4);
   }
 }
-.ex-demo .ex-results,
-.ex-demo .ex-inspect {
+.ex-demo .ex-results {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -175,7 +174,7 @@
   font-size: 0.96rem;
   margin-top: 0.45rem;
 }
-.ex-demo :is(.ex-results, .ex-inspect):hover {
+.ex-demo .ex-results:hover {
   color: var(--accent);
   text-decoration-color: currentColor;
 }
@@ -247,12 +246,6 @@
   margin-top: 0;
   font-size: 0.85rem;
   color: var(--mute);
-}
-.ex-demo .ex-inspect {
-  font-size: 0.93rem;
-}
-.ex-demo .ex-controls {
-  font-variant-numeric: tabular-nums;
 }
 .ex-demo .ex-score .ex-scale {
   display: block;

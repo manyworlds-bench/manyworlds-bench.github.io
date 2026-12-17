@@ -80,22 +80,11 @@ export function drawCoverage(container, data) {
   const total = cultures.reduce((sum, c) => sum + c.clips, 0)
   const regions = [...new Set(cultures.map((c) => c.region))]
   const region = (c) => 'cv-region-' + regions.indexOf(c.region)
-  const options = (names) => names.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('')
 
   container.classList.add('mw-coverage')
   container.innerHTML = `
     <figure>
       <div class="cv-toolbar">
-        <div class="cv-selects">
-          <select aria-label="Filter by culture" data-cultures>
-            <option value="">All cultures</option>
-            ${options(cultures.map((c) => c.name))}
-          </select>
-          <select aria-label="Filter by event category" data-categories>
-            <option value="">All categories</option>
-            ${options(labels)}
-          </select>
-        </div>
         <output aria-live="polite" aria-atomic="true"></output>
         <button type="button" class="under" data-clear disabled>Clear selection</button>
       </div>
@@ -132,15 +121,15 @@ export function drawCoverage(container, data) {
                   ${esc(labels[i])}
                 </span>
                 <span class="cv-track"><span></span></span>
-                <span class="cv-value"></span><span class="cv-pct"></span>
+                <span class="cv-pct"></span>
               </button>`,
               )
               .join('')}
           </div>
         </div>
       </div>
-      <div class="cv-collections">
-        <h4>Inside each collection</h4>
+      <details class="cv-collections">
+        <summary><h4>Inside each collection</h4></summary>
         <p class="cv-guide"></p>
         <div class="cv-list" role="toolbar" aria-orientation="vertical" aria-label="Select a culture using arrow keys">
           ${cultures
@@ -159,7 +148,7 @@ export function drawCoverage(container, data) {
             )
             .join('')}
         </div>
-      </div>
+      </details>
       <figcaption>
         Counts cover the full release. The evaluation used 20 cultures and excluded the Surinamese collection.
       </figcaption>
@@ -172,8 +161,6 @@ export function drawCoverage(container, data) {
   const markers = all('[data-marker]')
   const rows = all('[data-row]')
   const keys = all('[data-category]')
-  const cultureSelect = get('[data-cultures]')
-  const categorySelect = get('[data-categories]')
   const clear = get('[data-clear]')
   const summary = get('output')
   let culture = null,
@@ -188,8 +175,6 @@ export function drawCoverage(container, data) {
   function render() {
     const item = cultures[culture]
     const filter = categories[category]
-    cultureSelect.value = culture ?? ''
-    categorySelect.value = category ?? ''
     clear.disabled = !item && !filter
     summary.textContent =
       item && filter
@@ -203,7 +188,7 @@ export function drawCoverage(container, data) {
           ? count(item.clips) + ' · ' + fmt(item.terms) + ' events'
           : filter
             ? count(filter.clips) + ' (' + share(filter.clips, total) + ')'
-            : count(total) + ' · ' + cultures.length + ' cultures'
+            : 'Select a place or an event category to see its clips.'
 
     get('.cv-geo .cv-guide').textContent = filter
       ? 'Inner circles show matches. Outlines show totals.'
@@ -221,10 +206,9 @@ export function drawCoverage(container, data) {
       const n = counts[i]
       const pct = share(n, item?.clips ?? total)
       key.setAttribute('aria-pressed', i === category)
-      key.title = categories[i].name
+      key.title = categories[i].name + ' · ' + count(n)
       key.setAttribute('aria-label', categories[i].name + ', ' + count(n) + ', ' + pct)
       key.querySelector('.cv-track span').style.width = (100 * n) / max + '%'
-      key.querySelector('.cv-value').textContent = fmt(n)
       key.querySelector('.cv-pct').textContent = pct
     })
     container.classList.toggle('cv-filtered', !!filter)
@@ -301,19 +285,11 @@ export function drawCoverage(container, data) {
       render()
     }
   })
-  cultureSelect.onchange = () => {
-    culture = cultureSelect.value === '' ? null : Number(cultureSelect.value)
-    render()
-  }
-  categorySelect.onchange = () => {
-    category = categorySelect.value === '' ? null : Number(categorySelect.value)
-    render()
-  }
   clear.onclick = () => {
     const moveFocus = clear.matches(':focus-visible')
     category = culture = null
     render()
-    if (moveFocus) cultureSelect.focus()
+    if (moveFocus) markers[0].focus()
   }
   render()
 }

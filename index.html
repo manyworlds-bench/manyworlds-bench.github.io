@@ -154,10 +154,6 @@
                 <dt>Human raters</dt>
                 <dd>694</dd>
               </div>
-              <div>
-                <dt>Ratings collected</dt>
-                <dd>29,746</dd>
-              </div>
             </dl>
           </div>
           <div class="wrap section">
@@ -166,13 +162,12 @@
               <h2 id="dataHeading">Built with each culture</h2>
               <p class="lead">
                 People from each culture choose events, find footage and describe the action in their
-                own language. The drawing below walks through one example, a ferry crossing in Sydney Harbour.
+                own language.
               </p>
             </div>
             <div id="pipeline"></div>
             <div id="collection">
-              <h3>10,220 clips across 21 cultures</h3>
-              <p class="lead">Select a place or an event category to see its clips.</p>
+              <h3>Clips by culture and category</h3>
               <div id="coverage"></div>
             </div>
           </div>
@@ -180,10 +175,10 @@
         <section class="wrap section chapter" id="generators">
           <div class="scene" data-scene="02">
             <div class="eyebrow">02: Generator</div>
-            <h2>A real first frame lifts the culture, not the event</h2>
+            <h2>A real first frame mostly helps cultural fit</h2>
             <p class="lead">
-              We tell the model how the scene starts and what happens next. Try adding the last
-              frame before the cut, and see what the model still gets wrong.
+              We tell the model how the scene starts and what happens next. With Text + frame, the
+              model also starts from the last frame of the opening.
             </p>
           </div>
           <div id="generatorExample"></div>
@@ -193,7 +188,7 @@
             <div class="eyebrow">03: Judge</div>
             <h2>AI judges cannot yet replace native raters</h2>
             <p class="lead">
-              Raters from the culture watch endings without knowing which are real. They score
+              Native raters watch endings without knowing which are real. They score
               cultural fit, how closely the action follows the prompt, continuity and physical
               plausibility.
             </p>
@@ -202,10 +197,10 @@
         </section>
         <section class="wrap section chapter" id="results" aria-labelledby="resultsHeading">
           <div class="scene" data-scene="04">
-            <div class="eyebrow">04: Main Results</div>
-            <h2 id="resultsHeading">Generators show the culture but miss the event</h2>
-            <p class="lead">A scene can look right even when the action is wrong. We chose clips
-              that show specific mistakes. These results cover the wider evaluation across 20 cultures.</p>
+            <div class="eyebrow">04: Results</div>
+            <h2 id="resultsHeading">Generators get the culture right more often than the event</h2>
+            <p class="lead">The clips above were picked to show mistakes. The results below cover the
+              full evaluation in 20 cultures.</p>
           </div>
           <div id="findings"></div>
           <div id="models" aria-labelledby="modelsHeading" role="region">
@@ -216,11 +211,10 @@
         <section class="wrap section chapter" id="drift">
           <div class="scene" data-scene="05">
             <div class="eyebrow">05: Cultural drift</div>
-            <h2>Drift most often goes to the biggest neighbour</h2>
+            <h2>Generators drift most often toward Chinese or Indian culture</h2>
             <p class="lead">
-              Every prompt names the culture. In 684 written reasons over the 15 generators,
-              native raters say the video shows another culture. In 321 of them (47%), they name the
-              culture they see instead.
+              Every prompt names the culture. In 684 written reasons, native raters say the video
+              shows another culture. In 321 of them, they name the culture they see instead.
             </p>
           </div>
           <div id="driftExplorer"></div>

@@ -146,18 +146,6 @@
   margin-bottom: 1rem;
   text-wrap: pretty;
 }
-.finding a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  gap: .58rem;
-  margin-top: auto;
-  font-weight: 600;
-  color: var(--teal);
-  text-decoration-color: #126c6180;
-}
-.finding a::after { content: "↓"; font-size: 1.18em; }
-.finding a:hover { color: var(--warm); }
 
 #models {
   --score-cols: minmax(0,1fr) 18% 20% 15px;
@@ -188,7 +176,6 @@
   min-height: 44px;
   gap: .4rem;
 }
-.model-types span { font-size: .8em; font-weight: 400; }
 .model-types button[aria-pressed=true] {
   color: var(--ink);
   border-color: var(--teal);
@@ -384,7 +371,6 @@
   .finding-chart { grid-column: 1; grid-row: 2 / 5; padding-bottom: 0; }
   .finding-control { grid-column: 2; grid-row: 2; }
   .finding p { grid-column: 2; grid-row: 3; margin: .5rem 0; }
-  .finding a { grid-column: 2; grid-row: 4; }
   .finding h3 { grid-column: 1 / -1; font-size: 1.85rem; }
 }
 @media (max-width: 800px) {

@@ -12,7 +12,7 @@ function finding(title, controls, chart) {
     <h3>${title}</h3>
     <div class="finding-control">${controls}</div>
     <div class="finding-chart" aria-live="polite" aria-atomic="true">${chart}</div>
-    <p></p><a href="#models"></a>
+    <p></p>
   </div>`
 }
 
@@ -51,12 +51,12 @@ function dial(label, color) {
   </div>`
 }
 
-function renderFindings(root, { miss, openMean, judges }, followLink) {
+function renderFindings(root, { miss, openMean, judges }) {
   const raters = judges.filter(judge => judge.physics)
   const choices = raters.map(j => `<option value="${j.id}">${escapeText(j.name)}</option>`).join('')
   root.innerHTML = [
-    finding('Missing the action', choice('Event category', ['All events', 'Sports & games']),
-      dots('API generators', 'rust') + dots('Real · all events', 'teal')),
+    finding('Missing the action', '',
+      dots('API generators', 'rust') + dots('Real endings', 'teal')),
     finding('Adding one frame', choice('Generator input', ['Text only', 'Text + frame']),
       `<div class="frame-bars">${dimensions.map(name =>
         `<div><span>${name}</span><i aria-hidden="true"></i><b></b></div>`
@@ -65,28 +65,12 @@ function renderFindings(root, { miss, openMean, judges }, followLink) {
       dial('AI judge', 'rust') + dial('Human rater', 'teal')),
   ].join('')
   const [events, frame, errors] = root.children
-  function link(section, text, group, model) {
-    const anchor = section.querySelector('a')
-    anchor.textContent = text
-    anchor.href = '#models/' + group + (model ? '/' + model : '')
-    anchor.onclick = (event) => {
-      // Reapply the filter when the user follows the same link twice.
-      if (location.hash !== anchor.hash || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-      event.preventDefault()
-      followLink()
-    }
-  }
 
   const groups = events.querySelectorAll('.dot-count')
+  fillDots(groups[0], miss.all)
   fillDots(groups[1], miss.real)
-  toggle(events, sports => {
-    fillDots(groups[0], sports ? miss.sports : miss.all)
-    groups[0].querySelector('span').textContent = sports ? 'API · sports & games' : 'API generators'
-    events.querySelector('p').textContent = sports
-      ? 'For sports and games, nearly 3 in 10 description match scores were 1 or 2 out of 5. The real endings cover all categories.'
-      : 'Description match scores of 1 or 2 out of 5 were almost twice as common for API videos as for the real endings.'
-  })
-  link(events, 'See API generators', 'api')
+  events.querySelector('p').textContent =
+    'Description match scores of 1 or 2 out of 5 were almost twice as common for API videos as for the real endings.'
 
   toggle(frame, withFrame => {
     const scores = withFrame ? openMean.frame : openMean.text
@@ -96,9 +80,8 @@ function renderFindings(root, { miss, openMean, judges }, followLink) {
     })
     frame.querySelector('p').textContent = withFrame
       ? 'Across six open models, one frame raised cultural fit by 0.85 points and description match by 0.46. Continuity and physical plausibility both fell slightly.'
-      : 'Across six open models, the scene fit the culture better than the action matched the prompt. See what changes with a reference frame.'
+      : 'Across six open models, the scene fit the culture better than the action matched the prompt.'
   })
-  link(frame, 'See open generators', 'open')
 
   const select = errors.querySelector('select')
   function updateJudge() {
@@ -110,7 +93,6 @@ function renderFindings(root, { miss, openMean, judges }, followLink) {
     })
     errors.querySelector('p').textContent =
       'The human rater caught more physical errors. We set the AI judge to accept the same share of physically plausible videos as the human rater.'
-    link(errors, 'See ' + judge.name, 'judges', judge.id)
   }
   select.onchange = updateJudge
   updateJudge()
@@ -121,6 +103,6 @@ export async function mountResults(publicRecordings) {
   if (!response.ok) throw new Error('Results data could not load')
   const results = await response.json()
   const followLink = await mountExplorer($('#explorer'), results, publicRecordings)
-  renderFindings($('#findings'), results, followLink)
+  renderFindings($('#findings'), results)
   return followLink
 }

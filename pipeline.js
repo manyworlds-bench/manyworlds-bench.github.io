@@ -18,11 +18,11 @@ const illustratedSteps = [
 const recordingSteps = [
   [
     'Find a continuous shot',
-    'A curator finds footage of a light show in Sydney. The camera stays on the Opera House as the projection changes.',
+    'A curator finds footage of a light show in Sydney.',
   ],
   [
     'Split at the action',
-    'An annotator cuts the clip at five seconds, while the figure is still moving. The first half becomes the opening and the second half the real ending.',
+    'An annotator cuts the clip at five seconds, while the figure is still moving.',
   ],
   [
     'Describe both parts',
@@ -161,8 +161,8 @@ export function mountPipeline(container, recording) {
       <div class="pl-strip">
         ${
           video
-            ? `<div><b>Opening · 0:00–${clock(cut)}</b><span>A projected figure curls up on one sail.</span></div>
-             <div><b>Ending · ${clock(cut)}–${clock(duration)}</b><span>The figure stretches out across the sail.</span></div>`
+            ? `<div><b>Opening</b></div>
+             <div><b>Ending</b></div>`
             : `<div><b>Opening</b><span>A ferry leaves the bridge behind.</span></div>
              <div><b>Ending</b><span>It passes the Opera House.</span></div>`
         }
