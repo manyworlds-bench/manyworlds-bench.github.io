@@ -65,19 +65,19 @@ function postcard(swap) {
   const { id, asked, shown, count, model, setting, language, quote } = swap
   return `
     <article class="dr-card">
-      <header>
+      <div class="dr-head">
         <p><span>Asked for</span>${esc(asked)}</p>
         <p><span>Shown instead</span>${esc(shown)}</p>
         <div class="dr-stamp"><b>${count}</b>${count === 1 ? 'reason' : 'reasons'}</div>
-      </header>
+      </div>
       <div class="dr-frames">
         <figure>
-          <img src="drift/${id}-real.webp" width="345" height="194" loading="lazy" decoding="async"
+          <img src="drift/${id}-real.webp" width="345" height="194" decoding="async"
             alt="Real ending of the ${esc(asked)} item">
           <figcaption>Real ending</figcaption>
         </figure>
         <figure>
-          <img src="drift/${id}-generated.webp" width="345" height="194" loading="lazy" decoding="async"
+          <img src="drift/${id}-generated.webp" width="345" height="194" decoding="async"
             alt="Frame of the ${esc(model)} video for the same item">
           <figcaption>${esc(model)}, ${settings[setting]}</figcaption>
         </figure>
