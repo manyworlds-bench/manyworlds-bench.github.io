@@ -942,12 +942,20 @@ sup .coreMark {
   white-space: nowrap;
   pointer-events: none;
 }
+/* Docked in the menu bar, the name is a small caption under the globe that stays inside the bar,
+   so it never covers the page. */
 @media (max-width: 1410px) {
   .floating #floatName:not([hidden]) {
-    top: calc(100% + 8px);
+    top: calc(100% + 1px);
     right: auto;
     left: 0;
     transform: none;
+    padding: 0;
+    background: none;
+    color: var(--ink);
+    font-size: 10px;
+    line-height: 1;
+    text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper);
   }
 }
 
