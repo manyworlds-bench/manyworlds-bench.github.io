@@ -1,4 +1,4 @@
-import * as T from './three.module.js'
+import * as T from './three.module.min.js'
 import films from './films.js'
 import { stops, transition, home, destination, previewDestination } from './tour.js'
 import { build } from './craft.js'
@@ -27,10 +27,9 @@ let load = async (url) => {
   await im.decode()
   return im
 }
-let [map, height, pick, names] = await Promise.all([
-  load('earth.jpg'),
-  load('height.png'),
-  load('pick.png'),
+let [map, height, names] = await Promise.all([
+  load('earth.webp'),
+  load('height.webp'),
   fetch('names.json').then((r) => r.json()),
 ])
 // Decode textures during the introduction, then initialize WebGL at the closed frame.
@@ -50,8 +49,7 @@ function pixels(im) {
   ctx.drawImage(im, 0, 0)
   return ctx.getImageData(0, 0, c.width, c.height).data
 }
-let ids = pixels(pick),
-  tex = new T.Texture(map)
+let tex = new T.Texture(map)
 tex.colorSpace = T.SRGBColorSpace
 tex.needsUpdate = true
 let bump = new T.Texture(height)
@@ -608,8 +606,7 @@ function countryAt(e) {
     b = Math.atan2(v.x, v.z) / rad
   let name =
     names[
-      ids[4 * (Math.floor(((90 - a) * 2048) / 180) * 4096 + Math.floor(((b + 180) * 4096) / 360))] -
-        1
+      ids?.[Math.floor(((90 - a) * 1024) / 180) * 2048 + Math.floor(((b + 180) * 2048) / 360)] - 1
     ]
   let f =
     films.find((f) => f.name === name) ||
@@ -623,6 +620,16 @@ function countryAt(e) {
   }
 }
 let rgb = renderer ? null : pixels(map)
+// The country map is only needed to answer a tap, so it loads after the globe shows and keeps one
+// byte per pixel (2 MB). Until then a tap finds the nearest landmark.
+let ids
+load('pick.png').then((im) => {
+  const rgba = pixels(im)
+  ids = new Uint8Array(rgba.length / 4)
+  for (let i = 0; i < ids.length; i++) ids[i] = rgba[4 * i]
+})
+// Compile the globe's shaders in the background so the first frame does not freeze the page.
+await renderer?.compileAsync(scene, cam)
 $('#tip').remove()
 new ResizeObserver(resize).observe(world)
 document.fonts.ready.then(resize)
@@ -644,7 +651,10 @@ function software() {
       z = Math.sqrt(z)
       let a = Math.asin(m[4] * x + m[5] * y + m[6] * z),
         b = Math.atan2(m[0] * x + m[1] * y + m[2] * z, m[8] * x + m[9] * y + m[10] * z),
-        k = 4 * (((1024 - (a * 2048) / Math.PI) | 0) * 4096 + ((2048 + (b * 2048) / Math.PI) | 0)),
+        k =
+          4 *
+          (((map.height / 2 - (a * map.height) / Math.PI) | 0) * map.width +
+            ((map.width / 2 + (b * map.width) / (2 * Math.PI)) | 0)),
         t = 4 * (j * w + i),
         l = 0.71 + 0.32 * z + 0.18 * y - 0.12 * x
       for (let c = 0; c < 3; c++) out[t + c] = rgb[k + c] * l

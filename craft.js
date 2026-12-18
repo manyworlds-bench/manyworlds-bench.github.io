@@ -1,4 +1,4 @@
-import * as T from './three.module.js'
+import * as T from './three.module.min.js'
 const cream=0xffe8b6,red=0xc84221,gold=0xffb636,wood=0x713a23,green=0x326550,blue=0x20867e,white=0xfffae4
 export function build(type,mini=false){
 let root=new T.Group(),g=new T.Group();root.add(g);g.rotation.x=.32;g.rotation.y=-.28
