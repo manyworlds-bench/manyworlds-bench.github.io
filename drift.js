@@ -329,16 +329,19 @@ export async function mountDrift(container) {
       put(d)
     }
 
-    // At the start, the cultures asked for. A chosen pile keeps only the cultures its dots come from.
+    // At the start, the cultures asked for. A chosen pile keeps only the cultures its dots come from. A culture
+    // that is also a pile sits at the same spot, so its label hides once the pile's own label shows.
     const origins = S('g', { class: 'dr-origins', 'aria-hidden': 'true' }, svg)
     const homes = asked.map((a) => [...at(a), extent(count('asked', a))])
+    let originLabels = []
     const labelOrigins = () => {
       origins.replaceChildren()
       const shown = asked.filter((a) => !picked || named[a][picked]).sort((p, q) => count('asked', q) - count('asked', p))
-      placeLabels(shown.map((a) => {
+      originLabels = shown.map((a) => {
         const [px, py, pr] = homes[asked.indexOf(a)]
-        return { el: T(origins, a), x: px, y: py, r: pr, optional: true }
-      }), homes, W, H)
+        return { a, el: T(origins, a), x: px, y: py, r: pr, optional: true }
+      })
+      placeLabels(originLabels, homes, W, H)
     }
 
     // At the end, the piles. Each one is a button, and shows once its first dot lands.
@@ -365,6 +368,7 @@ export async function mountDrift(container) {
         for (const d of dots) put(d)
         const filled = new Set([...landed].map((i) => reasons[i].seen))
         for (const e of ends) e.g.classList.toggle('empty', !filled.has(e.seen))
+        for (const { a, el } of originLabels) el.style.display = filled.has(a) ? 'none' : ''
         origins.style.opacity = 1 - t
       },
       restyle() {
