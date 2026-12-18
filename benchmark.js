@@ -51,10 +51,11 @@ function dial(label, color) {
   </div>`
 }
 
-function renderFindings(root, { miss, openMean, judges }) {
+// Results keeps the missed-action card. The frame and judge cards sit in chapters 02 and 03.
+function renderFindings(roots, { miss, openMean, judges }) {
   const raters = judges.filter(judge => judge.physics)
   const choices = raters.map(j => `<option value="${j.id}">${escapeText(j.name)}</option>`).join('')
-  root.innerHTML = [
+  const cards = [
     finding('Missing the action', '',
       dots('API generators', 'rust') + dots('Real endings', 'teal')),
     finding('Adding one frame', choice('Generator input', ['Text only', 'Text + frame']),
@@ -63,8 +64,9 @@ function renderFindings(root, { miss, openMean, judges }) {
       ).join('')}<span>Mean score out of 5</span></div>`),
     finding('Catching errors', `<select aria-label="Compare an AI judge with a human rater">${choices}</select>`,
       dial('AI judge', 'rust') + dial('Human rater', 'teal')),
-  ].join('')
-  const [events, frame, errors] = root.children
+  ]
+  roots.forEach((root, i) => (root.innerHTML = cards[i]))
+  const [events, frame, errors] = roots.map(root => root.firstElementChild)
 
   const groups = events.querySelectorAll('.dot-count')
   fillDots(groups[0], miss.all)
@@ -103,6 +105,6 @@ export async function mountResults() {
   if (!response.ok) throw new Error('Results data could not load')
   const results = await response.json()
   const followLink = await mountExplorer($('#explorer'), results)
-  renderFindings($('#findings'), results)
+  renderFindings([$('#findings'), $('#frameFinding'), $('#judgeFinding')], results)
   return followLink
 }
