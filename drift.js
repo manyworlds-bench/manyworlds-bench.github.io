@@ -373,8 +373,10 @@ export async function mountDrift(container) {
       }
       return { seen, g, label: { el: T(g, nameOf(seen), seen in names ? 'it' : ''), x: px, y: py, r: extent(n) } }
     })
-    // The paper's arrows, above the piles. Each stops short of its pile, and its count sits at its middle.
+    // The paper's arrows, under the piles so the pile names stay readable. Each stops short of its pile, and
+    // its count sits at its middle.
     const routeLayer = S('g', { class: 'dr-routes', 'aria-hidden': 'true' }, svg)
+    svg.insertBefore(routeLayer, pileLayer)
     S('path', { d: 'M0 0L8 4L0 8z' }, S('marker', { id: 'dr-head', viewBox: '0 0 8 8', refX: 7, refY: 4,
       markerWidth: 8, markerHeight: 8, markerUnits: 'userSpaceOnUse', orient: 'auto' }, defs))
     const routeCounts = routes.map(({ asked: a, seen, n }) => {
@@ -393,13 +395,25 @@ export async function mountDrift(container) {
     })
     const placed = placeLabels(ends.map((e) => e.label), ends.map(({ label }) => [label.x, label.y, label.r]), W, H, routeCounts)
     const pileBoxes = new Map(ends.map((e, i) => [e.seen, placed[i]]))
+    // The arrows' key, as in the paper, in the open ocean south of the Indian Ocean.
+    const key = S('g', { class: 'dr-routekey' }, routeLayer), kx = x(28), line = phone ? 15 : 19
+    ;[['asked for', 'shown instead', 'arrow'], ['', 'no country named', 'dashed'], ['9', 'number of reasons', '']].forEach(([from, to, mark], k) => {
+      const ky = y(-30) + k * line, lead = T(key, from, mark ? '' : 'dr-count')
+      lead.setAttribute('x', round(mark ? kx : kx + 23))
+      lead.setAttribute('y', round(ky + 4))
+      lead.setAttribute('text-anchor', mark ? 'end' : 'middle')
+      if (mark) S('path', { class: mark, d: `M${round(kx + 6)} ${round(ky)}H${round(kx + 40)}`, 'marker-end': mark === 'arrow' ? 'url(#dr-head)' : '' }, key)
+      const tail = T(key, to)
+      tail.setAttribute('x', round(kx + 46))
+      tail.setAttribute('y', round(ky + 4))
+    })
     // Each arrow's start is named, as in the paper, unless a pile there already names it.
     const starts = [...new Set(routes.map((route) => route.asked))].filter((a) => !piles.includes(a)).map((a) => {
       const [sx, sy] = at(a)
       S('circle', { cx: round(sx), cy: round(sy), r: round(r * 1.6) }, routeLayer)
       return { el: T(routeLayer, a, 'dr-from'), x: sx, y: sy, r: r * 1.6 }
     })
-    placeLabels(starts, [], W, H, [...placed, ...routeCounts])
+    placeLabels(starts, [], W, H, [...placed, ...routeCounts, key.getBBox()])
     svg.onclick = (event) => {
       if (picked && !event.target.closest('.dr-pile')) pick(picked)
     }
@@ -506,8 +520,7 @@ export async function mountDrift(container) {
   function tell() {
     const text = picked ? pileText(picked)
       : t < 1 ? 'Each dot is one written reason. It flies from the culture the prompt asked for to the culture the rater saw, and takes on the color of its region.'
-      : `Each dot is one written reason. Arrows show the ${routes.length} routes with 8 or more reasons, with their counts. ` +
-        'A dashed arrow ends at a pile that names no country. Tap a pile to see where its dots come from.'
+      : `Each dot is one written reason. The arrows show the ${routes.length} routes with 8 or more reasons. Tap a pile to see where its dots come from.`
     if (text !== said) say.innerHTML = said = text
   }
 

@@ -269,3 +269,7 @@
   fill: #73736e;
   font-size: 12px;
 }
+#driftExplorer .dr-map .dr-routekey text:not(.dr-count) {
+  fill: #73736e;
+  font-size: 12px;
+}
