@@ -274,6 +274,24 @@ export async function mountDrift(container) {
       }
     })
 
+    // At rest, comets retrace the flights of one dot after another, and each dot lights up as its comet lands.
+    const defs = S('defs', {}, svg), sparkLayer = S('g', { class: 'dr-sparks', 'aria-hidden': 'true' }, svg)
+    let sparks = [], rings = [], order = [], turn = 0, due = 0, then = 0, made = 0
+    const lit = new Map()
+    const spark = (d) => {
+      const id = `dr-spark-${made++}`, kind = d.seen === 'others' ? 'other' : ''
+      const grad = S('linearGradient', { id, gradientUnits: 'userSpaceOnUse', class: kind }, defs)
+      S('stop', { offset: 0, 'stop-opacity': 0 }, grad)
+      S('stop', { offset: 1 }, grad)
+      const g = S('g', { class: `dr-spark ${kind}` }, sparkLayer)
+      return {
+        d, grad, g, start: performance.now(),
+        tail: S('path', { stroke: `url(#${id})`, 'stroke-width': round(r * 2) }, g),
+        glow: S('circle', { class: 'glow', r: round(r * 3.4) }, g),
+        head: S('circle', { r: round(r * 1.7) }, g),
+      }
+    }
+
     // At the start, the cultures asked for. A chosen pile keeps only the cultures its dots come from.
     const origins = S('g', { class: 'dr-origins', 'aria-hidden': 'true' }, svg)
     const homes = asked.map((a) => [...at(a), extent(count('asked', a))])
@@ -324,6 +342,61 @@ export async function mountDrift(container) {
           e.g.setAttribute('aria-pressed', e.seen === picked)
         }
         labelOrigins()
+        // The comets follow the chosen pile's dots, in an order that spreads them over the cultures.
+        const pool = dots.filter((d) => !picked || d.seen === picked)
+        order = pool.map((d, i) => [d, (i * 0.618034) % 1]).sort((p, q) => p[1] - q[1]).map(([d]) => d)
+        turn = 0
+        drawing.quiet()
+      },
+      tick(now) {
+        due += Math.min(now - (then || now), 100) / 1000 * (picked ? 2.6 : 4.5)
+        then = now
+        for (; due >= 1; due--) sparks.push(spark(order[turn++ % order.length]))
+        sparks = sparks.filter((s) => {
+          const u = (now - s.start) / 2200
+          if (u >= 1) {
+            s.g.remove()
+            s.grad.remove()
+            lit.set(s.d, now)
+            const [rx, ry] = s.d.path(1)
+            rings.push({ el: S('circle', { class: `dr-ring ${s.d.seen === 'others' ? 'other' : ''}`, cx: round(rx), cy: round(ry) }, sparkLayer), start: now })
+            return false
+          }
+          const points = Array.from({ length: 12 }, (_, k) => s.d.path(ease(clamp(u - 0.3 + k * 0.3 / 11, 0, 1))))
+          const [[x1, y1], [x2, y2]] = [points[0], points[11]]
+          s.tail.setAttribute('d', `M${points.map(([px, py]) => `${round(px)} ${round(py)}`).join('L')}`)
+          for (const [key, value] of Object.entries({ x1, y1, x2, y2 })) s.grad.setAttribute(key, round(value))
+          for (const el of [s.glow, s.head]) {
+            el.setAttribute('cx', round(x2))
+            el.setAttribute('cy', round(y2))
+          }
+          return true
+        })
+        // A landed dot swells and a ring spreads from it.
+        for (const [d, landed] of lit) {
+          const f = (now - landed) / 700
+          d.el.setAttribute('r', f < 1 ? round(r * (1 + 1.4 * (1 - f) ** 2)) : r)
+          if (f >= 1) lit.delete(d)
+        }
+        rings = rings.filter((ring) => {
+          const f = (now - ring.start) / 900
+          if (f >= 1) ring.el.remove()
+          ring.el.setAttribute('r', round(r * (1.5 + 6 * ease(Math.min(f, 1)))))
+          ring.el.style.opacity = round(0.7 * (1 - f))
+          return f < 1
+        })
+      },
+      quiet() {
+        for (const s of sparks) {
+          s.g.remove()
+          s.grad.remove()
+        }
+        for (const ring of rings) ring.el.remove()
+        for (const d of lit.keys()) d.el.setAttribute('r', r)
+        sparks = []
+        rings = []
+        lit.clear()
+        due = then = 0
       },
     }
     drawing.restyle()
@@ -367,6 +440,24 @@ export async function mountDrift(container) {
     range.setAttribute('aria-valuetext', t === 0 ? 'Asked for' : t === 1 ? 'Raters saw' : `${range.value}%`)
     drawing.draw()
     tell()
+    wake()
+  }
+
+  // The comets fly only at the end, while the map is on screen, and never for readers who ask for less motion.
+  let shown = false, ambient = 0
+  function wake() {
+    const run = !still && t === 1 && shown && !document.hidden
+    if (run && !ambient) {
+      ambient = requestAnimationFrame(function loop(now) {
+        drawing.tick(now)
+        ambient = requestAnimationFrame(loop)
+      })
+    }
+    if (!run && ambient) {
+      cancelAnimationFrame(ambient)
+      ambient = 0
+      drawing.quiet()
+    }
   }
 
   function stop() {
@@ -422,4 +513,9 @@ export async function mountDrift(container) {
     build()
   }).observe(plot)
   if (!still) autoplay.observe(plot)
+  new IntersectionObserver(([entry]) => {
+    shown = entry.isIntersecting
+    wake()
+  }).observe(plot)
+  document.addEventListener('visibilitychange', wake)
 }

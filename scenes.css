@@ -101,3 +101,13 @@ main {
   --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='36'%3E%3Cpath d='M0 9q15-8 30 0t30 0 30 0 30 0M0 27q15-8 30 0t30 0 30 0 30 0' fill='none' stroke='%23b31e7d' stroke-opacity='.16' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 120px 36px;
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 3h2v2h2V3h2v2h2V3h2v2h2V3h2v2h2V3h2v18h-2v-2h-2v2h-2v-2h-2v2h-2v-2H9v2H7v-2H5v2H3zm4 4v10h10V7z' fill-rule='evenodd'/%3E%3C/svg%3E");
 }
+
+/* Chapters 01 to 03 open with a short video under the title. */
+.chapterVideo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-top: 1.8rem;
+  border-radius: 12px;
+  background: #14130e;
+}

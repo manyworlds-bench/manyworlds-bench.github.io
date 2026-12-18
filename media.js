@@ -1,6 +1,6 @@
 import { $ } from './ui.js'
 
-const root = $('meta[name="local-examples"]')?.content
+export const root = $('meta[name="local-examples"]')?.content
 const url = (clip, ext) => root + encodeURIComponent(clip.id) + '.' + ext
 export async function localData(file, fallback) {
   if (!root) return fallback

@@ -27,6 +27,39 @@
 #driftExplorer .picked .dr-dot.on {
   fill: var(--dark);
 }
+#driftExplorer .dr-spark path {
+  fill: none;
+  stroke-linecap: round;
+}
+#driftExplorer .dr-spark circle,
+#driftExplorer .dr-map stop {
+  fill: var(--tone);
+  stop-color: var(--tone);
+}
+#driftExplorer .dr-spark.other circle,
+#driftExplorer .dr-map .other stop {
+  fill: var(--soft);
+  stop-color: var(--soft);
+}
+#driftExplorer .picked .dr-spark circle,
+#driftExplorer .dr-map.picked stop {
+  fill: var(--dark);
+  stop-color: var(--dark);
+}
+#driftExplorer .dr-spark .glow {
+  opacity: 0.22;
+}
+#driftExplorer .dr-ring {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 1.5px;
+}
+#driftExplorer .dr-ring.other {
+  stroke: var(--soft);
+}
+#driftExplorer .picked .dr-ring {
+  stroke: var(--dark);
+}
 #driftExplorer .dr-map text {
   font: 13px Plex, Arial, sans-serif;
   paint-order: stroke;
