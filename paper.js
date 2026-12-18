@@ -53,19 +53,31 @@ function linkedName(name) {
   const [url, label = 'Homepage'] = destination
   return `<a href="${url}" title="${label}" aria-label="${name} · ${label}" target="_blank" rel="noopener noreferrer">${name}</a>`
 }
-const names = data.authors
-  .map(
-    (a) =>
-      `<span class="${a.core ? 'core' : ''}">${linkedName(a.name)}<sup>${a.affiliations.join(',')}${a.core ? '<img class="coreMark" src="manyworlds.svg" alt="Core author">' : ''}</sup></span>`,
-  )
-  .join(' ')
-$('#authors').innerHTML = names
-// Phones list only the core authors until the reader asks for the rest.
-const more = $('#moreAuthors')
-more.textContent = '+' + data.authors.filter((a) => !a.core).length + ' other authors'
-more.onclick = () => {
+const spans = data.authors.map(
+  (a) =>
+    `<span class="${a.core ? 'core' : ''}">${linkedName(a.name)}<sup>${a.affiliations.join(',')}${a.core ? '<img class="coreMark" src="manyworlds.svg" alt="Core author">' : ''}</sup></span>`,
+)
+const names = spans.join(' ')
+// Phones list only the core authors until the reader asks for the rest. The button sits where the rest begin.
+const firstOther = data.authors.findIndex((a) => !a.core)
+spans.splice(
+  firstOther,
+  0,
+  `<span class="more"><button class="under">+${data.authors.filter((a) => !a.core).length} other authors</button></span>`,
+)
+$('#authors').innerHTML = spans.join(' ')
+$('#authors .more button').onclick = () => {
   $('#authors').classList.add('all')
-  more.remove()
+  $('#authors .more').remove()
+}
+// The opening's own links glide to their section.
+for (const link of document.querySelectorAll('.actions a[href^="#"]')) {
+  link.onclick = (e) => {
+    e.preventDefault()
+    const smooth = !matchMedia('(prefers-reduced-motion:reduce)').matches
+    $(link.hash).scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' })
+    history.pushState(null, '', link.hash)
+  }
 }
 $('#affiliations').onclick = () =>
   modal(
