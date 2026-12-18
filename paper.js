@@ -60,6 +60,13 @@ const names = data.authors
   )
   .join(' ')
 $('#authors').innerHTML = names
+// Phones list only the core authors until the reader asks for the rest.
+const more = $('#moreAuthors')
+more.textContent = '+' + data.authors.filter((a) => !a.core).length + ' other authors'
+more.onclick = () => {
+  $('#authors').classList.add('all')
+  more.remove()
+}
 $('#affiliations').onclick = () =>
   modal(
     `<h2 id="dialogTitle">Authors &amp; affiliations</h2><div class="names">${names}</div><ol>${Object.values(

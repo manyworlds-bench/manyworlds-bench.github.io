@@ -917,3 +917,64 @@ sup .coreMark {
   background: #ffd21e;
   color: #1f2328;
 }
+
+/* While the page is read, the small globe keeps touring and names each culture beside it. */
+#floatName {
+  display: none;
+}
+.floating #floatName:not([hidden]) {
+  display: block;
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 10px);
+  transform: translateY(-50%);
+  padding: 4px 10px 3px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: #fff;
+  font: 600 13px/1.2 var(--display);
+  white-space: nowrap;
+  pointer-events: none;
+}
+@media (max-width: 1410px) {
+  .floating #floatName:not([hidden]) {
+    top: calc(100% + 8px);
+    right: auto;
+    left: 0;
+    transform: none;
+  }
+}
+
+#intro #moreAuthors {
+  display: none;
+}
+@media (max-width: 850px) {
+  /* The big title already names the site. The bar shows the name once the globe docks in it. */
+  body:not(:has(.planet.floating)) #brand {
+    visibility: hidden;
+  }
+  .actions,
+  .actions .resources {
+    justify-content: center;
+  }
+  /* Pinching zooms the globe on a phone, so the zoom buttons go. */
+  #controls {
+    display: none;
+  }
+  .hint {
+    bottom: 0;
+  }
+  #world {
+    inset: 0 0 48px;
+  }
+  #atlasSlot {
+    height: clamp(339px, 99vw, 560px);
+  }
+  /* Only the core authors until the reader asks for the rest. */
+  #authors:not(.all) > span:not(.core) {
+    display: none;
+  }
+  #intro #moreAuthors {
+    display: inline-flex;
+  }
+}

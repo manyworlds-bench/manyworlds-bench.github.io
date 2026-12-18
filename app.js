@@ -121,6 +121,7 @@ const planet = $('.planet'),
   floatingButton = $('#floatButton'),
   tourToggle = $('#tourToggle'),
   tourStop = $('#tourStop'),
+  floatName = $('#floatName'),
   reduceMotion = matchMedia('(prefers-reduced-motion:reduce)'),
   route = stops(films)
 let { lat, lon, zoom } = home
@@ -131,7 +132,8 @@ let w,
   timer,
   featured,
   floating = false,
-  drift = 0
+  drift = 0,
+  miniStep = 0
 let approaching,
   progress = 0
 let idleTimer,
@@ -400,15 +402,26 @@ function nextStop() {
   })
 }
 
-// The foreground tour sleeps while reading or viewing a dialog. The
-// small globe has its own longitude so the tour can return to the same stop.
+// While the page is read, the small globe keeps touring the cultures by name, without clips.
+function miniStop() {
+  const f = route[miniStep++ % route.length]
+  floatName.textContent = f.culture
+  floatName.hidden = false
+  moveTo(destination(f), 1200, null)
+  timer = setTimeout(miniStop, 3000)
+}
+
+// The tour sleeps while viewing a dialog. A paused small globe spins on
+// its own longitude so the tour can return to the same stop.
 function schedule() {
   clearTimeout(idleTimer)
   freezePreview()
   cancelMotion()
+  floatName.hidden = true
   if (document.hidden || dialog.open || (!floating && !inView)) return
   if (floating) {
     if (reduceMotion.matches) return
+    if (playing) return miniStop()
     let last = performance.now()
     function spin() {
       const now = performance.now()
@@ -431,6 +444,8 @@ tourStop.onclick = () => {
 function visibilityChanged() {
   if (!visible()) {
     if (!floating) pause()
+    schedule()
+  } else if (playing) {
     schedule()
   } else {
     cancelMotion()
@@ -463,7 +478,13 @@ reduceMotion.addEventListener('change', () => {
 function dock(next) {
   if (floating === next) return
   const before = world.getBoundingClientRect()
-  if (next) pause()
+  if (next && playing) {
+    // The clip tour picks up with a fresh clip when the big globe returns.
+    miniStep = route.indexOf(featured) + 1
+    preview.hide()
+    approaching = null
+    highlight(null)
+  } else if (next) pause()
   floating = next
   planet.classList.toggle('floating', next)
   floatingButton.hidden = !next
