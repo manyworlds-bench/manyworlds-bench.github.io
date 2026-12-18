@@ -1,4 +1,4 @@
-import { localData, posterURL, previewURL } from './media.js'
+import { globeReady, localData, posterURL, previewURL } from './media.js'
 
 export async function modelExamples() {
   const clips = await localData('models.json', [])
@@ -75,7 +75,6 @@ function playPair(target, clip) {
   video.setAttribute('aria-label', clip.title + ', real on the left and ' + clip.model + ' on the right')
   video.style.aspectRatio = clip.width + ' / ' + clip.height
   video.muted = true
-  video.poster = clip.poster
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const controls = new AbortController()
   const { signal } = controls
@@ -154,8 +153,12 @@ function playPair(target, clip) {
     stop()
     target.innerHTML = waiting
   }
-  video.src = clip.src
-  observer.observe(video)
+  globeReady.then(() => {
+    if (signal.aborted) return
+    video.poster = clip.poster
+    video.src = clip.src
+    observer.observe(video)
+  })
   return stop
 }
 

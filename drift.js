@@ -116,6 +116,12 @@ const summary = `Map of ${reasons.length} written reasons. Each dot moves from t
   `culture the rater saw. The largest piles for one culture are ${titleOf(first)} (${count('seen', first)}) and ` +
   `${titleOf(second)} (${count('seen', second)}). Another ${count('seen', 'others')} reasons name 56 other cultures.`
 
+// figures/rq3_drift.pdf draws an arrow for every route from a culture asked for to a pile that has 8 or
+// more reasons. The map draws the same arrows once every dot has landed. A dashed arrow ends at a pile that
+// names no country.
+export const routes = asked.flatMap((a) => Object.entries(named[a])
+  .filter(([seen, n]) => seen !== 'others' && n >= 8).map(([seen, n]) => ({ asked: a, seen, n })))
+
 const listOf = (items) => items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : items[0]
 
 // Where a pile's reasons come from: the cultures asked for most often, up to three, cut before a tie
@@ -315,7 +321,7 @@ export async function mountDrift(container) {
     }
 
     // A comet flies one dot's path and turns from the region asked for to the region seen. Comets first carry
-    // the dots, and then retrace the flights of one dot after another.
+    // the dots. Then the map rests under the paper's arrows, and comets retrace flights only into a chosen pile.
     const defs = S('defs', {}, svg), sparkLayer = S('g', { class: 'dr-sparks', 'aria-hidden': 'true' }, svg)
     let sparks = [], rings = [], order = [], turn = 0, due = 0, then = 0, made = 0
     const lit = new Map()
@@ -367,8 +373,33 @@ export async function mountDrift(container) {
       }
       return { seen, g, label: { el: T(g, nameOf(seen), seen in names ? 'it' : ''), x: px, y: py, r: extent(n) } }
     })
-    const placed = placeLabels(ends.map((e) => e.label), ends.map(({ label }) => [label.x, label.y, label.r]), W, H)
+    // The paper's arrows, above the piles. Each stops short of its pile, and its count sits at its middle.
+    const routeLayer = S('g', { class: 'dr-routes', 'aria-hidden': 'true' }, svg)
+    S('path', { d: 'M0 0L8 4L0 8z' }, S('marker', { id: 'dr-head', viewBox: '0 0 8 8', refX: 7, refY: 4,
+      markerWidth: 8, markerHeight: 8, markerUnits: 'userSpaceOnUse', orient: 'auto' }, defs))
+    const routeCounts = routes.map(({ asked: a, seen, n }) => {
+      const path = arc(at(a), at(seen)), [ex, ey] = at(seen), gap = extent(count('seen', seen)) + 4
+      let end = 1
+      while (end > 0.5 && Math.hypot(path(end)[0] - ex, path(end)[1] - ey) < gap) end -= 0.01
+      const points = Array.from({ length: 25 }, (_, k) => path(end * k / 24))
+      S('path', { class: seen in names ? 'dashed' : '', 'marker-end': 'url(#dr-head)',
+        d: `M${points.map(([px, py]) => `${round(px)} ${round(py)}`).join('L')}` }, routeLayer)
+      const [mx, my] = path(end / 2)
+      const label = T(routeLayer, n, 'dr-count')
+      label.setAttribute('x', round(mx))
+      label.setAttribute('y', round(my + 4.5))
+      label.setAttribute('text-anchor', 'middle')
+      return label.getBBox()
+    })
+    const placed = placeLabels(ends.map((e) => e.label), ends.map(({ label }) => [label.x, label.y, label.r]), W, H, routeCounts)
     const pileBoxes = new Map(ends.map((e, i) => [e.seen, placed[i]]))
+    // Each arrow's start is named, as in the paper, unless a pile there already names it.
+    const starts = [...new Set(routes.map((route) => route.asked))].filter((a) => !piles.includes(a)).map((a) => {
+      const [sx, sy] = at(a)
+      S('circle', { cx: round(sx), cy: round(sy), r: round(r * 1.6) }, routeLayer)
+      return { el: T(routeLayer, a, 'dr-from'), x: sx, y: sy, r: r * 1.6 }
+    })
+    placeLabels(starts, [], W, H, [...placed, ...routeCounts])
     svg.onclick = (event) => {
       if (picked && !event.target.closest('.dr-pile')) pick(picked)
     }
@@ -380,6 +411,7 @@ export async function mountDrift(container) {
         for (const e of ends) e.g.classList.toggle('empty', !filled.has(e.seen))
         for (const { a, el } of originLabels) el.style.display = filled.has(a) ? 'none' : ''
         origins.style.opacity = 1 - t
+        routeLayer.classList.toggle('on', landed.size === reasons.length && !picked)
       },
       restyle() {
         plot.classList.toggle('picked', Boolean(picked))
@@ -399,14 +431,14 @@ export async function mountDrift(container) {
       // returns true, so the caller can redraw the piles and the labels.
       tick(now, spawn) {
         const carrying = launched < reasons.length
-        due = spawn ? due + Math.min(now - (then || now), 100) / 1000 * (carrying ? 16 : picked ? 2.6 : 4.5) : 0
+        due = spawn ? due + Math.min(now - (then || now), 100) / 1000 * (carrying ? 16 : 2.6) : 0
         then = now
         for (; due >= 1; due--) {
           if (launched < reasons.length) {
             const d = dots[leave[launched++]]
             put(d)
             sparks.push(spark(d, true))
-          } else if (landed.size === reasons.length) sparks.push(spark(order[turn++ % order.length], false))
+          } else if (landed.size === reasons.length && picked) sparks.push(spark(order[turn++ % order.length], false))
         }
         let moved = false
         sparks = sparks.filter((s) => {
@@ -474,7 +506,8 @@ export async function mountDrift(container) {
   function tell() {
     const text = picked ? pileText(picked)
       : t < 1 ? 'Each dot is one written reason. It flies from the culture the prompt asked for to the culture the rater saw, and takes on the color of its region.'
-      : 'Each dot is one written reason. Tap a pile to see where its dots come from.'
+      : `Each dot is one written reason. Arrows show the ${routes.length} routes with 8 or more reasons, with their counts. ` +
+        'A dashed arrow ends at a pile that names no country. Tap a pile to see where its dots come from.'
     if (text !== said) say.innerHTML = said = text
   }
 
@@ -520,14 +553,16 @@ export async function mountDrift(container) {
   let started = false, shown = false, ambient = 0, holding = false
   function wake() {
     const run = !still && started && shown && !document.hidden
-    hint.hidden = !started
+    hint.hidden = !started || (t === 1 && !picked)
     hint.classList.toggle('on', holding)
     hint.lastChild.textContent = holding ? 'Paused' : invite
     if (run && !holding && !ambient) {
       // While the map rests, the comets in the air still land before the loop ends.
       ambient = requestAnimationFrame(function loop(now) {
         if (drawing.tick(now, !holding)) update()
-        ambient = !holding || !drawing.idle() ? requestAnimationFrame(loop) : 0
+        // Once every dot has landed and no pile is chosen, nothing new flies, so the loop ends when the air is clear.
+        const flying = !holding && (launched < reasons.length || picked)
+        ambient = flying || !drawing.idle() ? requestAnimationFrame(loop) : 0
       })
     }
     if (!run && ambient) {

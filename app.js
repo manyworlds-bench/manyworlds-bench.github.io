@@ -643,6 +643,7 @@ for (const [t, im] of [[tex, map], [bump, height]]) {
   t.image = im
 }
 $('#tip').remove()
+dispatchEvent(new Event('globeready'))
 new ResizeObserver(resize).observe(world)
 document.fonts.ready.then(resize)
 updateHint()

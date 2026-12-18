@@ -1,4 +1,4 @@
-import { root } from './media.js'
+import { globeReady, root } from './media.js'
 import { dialog, modal } from './ui.js'
 
 // The opening and every chapter title band play the background reel: the real public clips
@@ -44,10 +44,10 @@ function reel(place, offset) {
   }
   document.addEventListener('visibilitychange', sync)
   dialog.addEventListener('close', sync)
-  // The reel loads only once its place comes near the screen.
-  new IntersectionObserver(([entry]) => {
+  // The reel loads only after the globe shows, and once its place comes near the screen.
+  globeReady.then(() => new IntersectionObserver(([entry]) => {
     shown = entry.isIntersecting
     if (shown && !video.src) video.src = root + 'reel.mp4'
     sync()
-  }, { rootMargin: '200px 0px' }).observe(place)
+  }, { rootMargin: '200px 0px' }).observe(place))
 }

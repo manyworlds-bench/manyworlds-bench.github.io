@@ -2,7 +2,7 @@ import { destinations } from './authors.js'
 import { $, modal, science } from './ui.js'
 import { drawCoverage } from './coverage.js'
 import { loadRecordings, showPaperLink, showResourceLinks } from './release.js'
-import { reviewStories } from './media.js'
+import { globeReady, reviewStories } from './media.js'
 import { mountFilms } from './film.js'
 
 showPaperLink()
@@ -121,7 +121,7 @@ async function renderStories(recordings) {
   const { mountPipeline } = await chapters
   mountPipeline(pipeline, recordings?.data)
 }
-const recordings = Promise.resolve(reviewStories)
+const recordings = globeReady.then(() => reviewStories)
   .then((review) => loadRecordings(review, () => renderStories()))
 const [followModelLink] = await Promise.all([
   import('./benchmark.js').then(({ mountResults }) => mountResults()).catch((error) => {

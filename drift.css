@@ -237,3 +237,35 @@
   align-self: flex-end;
   margin: 8px 4.75vw 0 0; /* the page column's side gap, as .wrap is 90.5% wide */
 }
+/* The paper's arrows fade in once every dot has landed, and hide while a pile is chosen. */
+#driftExplorer .dr-routes {
+  opacity: 0;
+  transition: opacity 0.8s;
+  pointer-events: none;
+}
+#driftExplorer .dr-routes.on {
+  opacity: 1;
+}
+#driftExplorer .dr-routes path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6px;
+}
+#driftExplorer .dr-routes path.dashed {
+  stroke-dasharray: 4 3;
+}
+#driftExplorer marker path {
+  fill: var(--ink);
+  stroke: none;
+}
+#driftExplorer .dr-map text.dr-count {
+  font-weight: 600;
+  stroke-width: 4px;
+}
+#driftExplorer .dr-routes circle {
+  fill: var(--ink);
+}
+#driftExplorer .dr-map text.dr-from {
+  fill: #73736e;
+  font-size: 12px;
+}

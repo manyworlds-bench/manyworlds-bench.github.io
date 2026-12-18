@@ -13,6 +13,13 @@ export async function localData(file, fallback) {
   return fallback
 }
 
+// Media that is not needed for the first screen waits until the globe shows, so it does not compete
+// with the globe's own downloads. If the globe has not shown after 3 seconds, the media loads anyway.
+export const globeReady = new Promise((resolve) => {
+  addEventListener('globeready', resolve, { once: true })
+  setTimeout(resolve, 3000)
+})
+
 export const previewURL = (clip) => root + encodeURIComponent(clip.id) + '-preview.mp4'
 export const posterURL = (clip) => url(clip, 'webp')
 export const previewsReady = localData('previews.json', [])
