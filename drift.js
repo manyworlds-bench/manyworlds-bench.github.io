@@ -206,10 +206,22 @@ function placeLabels(labels, circles, W, H) {
   }
 }
 
-const icons = {
-  play: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>',
-  pause: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zm6 0h3v11h-3z"/></svg>',
-}
+// The world region of each culture asked for and of each pile. A dot turns from the first color to the second
+// as it flies. Colors are the validated categorical slots, in order.
+const regions = [
+  ['East Asia', '#257de0', ['Japanese', 'Chinese', 'Asian']],
+  ['Southeast Asia and Oceania', '#f47230', ['Indonesian', 'Thai', 'Filipino', 'Australian']],
+  ['Central and South Asia', '#00b894', ['Kazakh', 'Uzbek', 'Indian']],
+  ['Middle East', '#f2a600', ['Gulf', 'Turkish']],
+  ['Africa', '#ee7fac', ['Egyptian', 'Nigerian', 'Cameroonian', 'Rwandan', 'Ethiopian']],
+  ['Europe', '#008a17', ['British', 'French', 'European', 'Western']],
+  ['Americas', '#6a4ce2', ['Peruvian', 'American', 'Mexican']],
+  ['No single region', '#b4bab5', ['N. Hemisphere', 'others']],
+]
+export const colorOf = Object.fromEntries(regions.flatMap(([, color, names]) => names.map((name) => [name, color])))
+const regionStyle = (d) => `--a:${colorOf[d.asked]};--b:${colorOf[d.seen]}`
+
+const pauseIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zm6 0h3v11h-3z"/></svg>'
 
 export async function mountDrift(container) {
   const response = await fetch('drift-land.json')
@@ -218,11 +230,8 @@ export async function mountDrift(container) {
   await Promise.all(['13px Plex', '600 13px Plex'].map((font) => document.fonts.load(font)))
   container.innerHTML = `
     <div class="dr-map" role="group" aria-label="${summary}"></div>
-    <div class="dr-play">
-      <button type="button" aria-label="Play">${icons.play}</button>
-      <input type="range" min="0" max="100" value="0" aria-label="From the culture asked for to the culture the rater saw">
-      <div class="dr-ends" aria-hidden="true"><span>Asked for</span><span>Raters saw</span></div>
-    </div>
+    <ul class="dr-key" aria-hidden="true">${regions.map(([name, color]) =>
+      `<li><i style="background:${color}"></i>${name}</li>`).join('')}</ul>
     <p class="dr-say" aria-live="polite"></p>
     <div class="dr-example" hidden>
       <div class="dr-top"><p></p><button type="button">Next example</button></div>
@@ -233,17 +242,33 @@ export async function mountDrift(container) {
       <blockquote></blockquote>
       <p class="dr-language"></p>
     </div>`
-  const [plot, controls, say, example] = container.children
-  const [button, range] = controls.children
+  const [plot, , say, example] = container.children
   const [top, next] = example.querySelector('.dr-top').children
   const [real, generated] = example.querySelectorAll('img')
   const model = example.querySelectorAll('figcaption')[1]
   const quote = example.querySelector('blockquote'), language = example.querySelector('.dr-language')
-  // With reduced motion the map starts at the end and play jumps between the ends.
+  // With reduced motion the map starts at the end.
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-  let t = still ? 1 : 0, picked = null, nth = 0, raf = 0, said = '', drawing
+  // Comets carry the dots one at a time, in an order spread over the cultures. A culture asked for
+  // empties from its edge and a pile fills from its centre, so each dot's two places follow from that order.
+  const leave = reasons.map((_, i) => [i, (i * 0.618034) % 1]).sort((p, q) => p[1] - q[1]).map(([i]) => i)
+  const rank = [], homeSlot = [], endSlot = [], leftFrom = {}, cameTo = {}
+  leave.forEach((i, k) => {
+    const { asked: a, seen } = reasons[i]
+    leftFrom[a] = (leftFrom[a] ?? -1) + 1
+    cameTo[seen] = (cameTo[seen] ?? -1) + 1
+    rank[i] = k
+    homeSlot[i] = count('asked', a) - 1 - leftFrom[a]
+    endSlot[i] = cameTo[seen]
+  })
+  const landed = new Set(still ? reasons.keys() : [])
+  let launched = landed.size, t = landed.size / reasons.length, picked = null, nth = 0, said = '', drawing
+  const hint = document.createElement('p')
+  hint.className = 'dr-hint'
+  hint.setAttribute('aria-hidden', 'true')
+  hint.innerHTML = `${pauseIcon}<span></span>`
 
-  // The drawing is rebuilt when the width changes. The slider, the chosen pile and the example live outside it.
+  // The drawing is rebuilt when the width changes. The chosen pile and the example live outside it.
   function build() {
     const W = plot.clientWidth, [west, east] = land.lon, [north, south] = land.lat
     const H = Math.round(W * (north - south) / (east - west))
@@ -251,7 +276,7 @@ export async function mountDrift(container) {
     const at = (name) => [x(place[name][0]), y(place[name][1])]
     const c = Math.max(1.25, W / 362), r = c * 0.62
     const extent = (n) => c * Math.sqrt(n) + r
-    plot.replaceChildren()
+    plot.replaceChildren(hint)
     plot.classList.toggle('phone', W < 520)
     const svg = S('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}` }, plot)
     const lr = round(land.step * W / (east - west) * 0.3)
@@ -261,35 +286,47 @@ export async function mountDrift(container) {
         `M${round(x(lon) - lr)} ${round(y(lat))}a${lr} ${lr} 0 1 0 ${2 * lr} 0a${lr} ${lr} 0 1 0 ${-2 * lr} 0`).join(''),
     }, svg)
 
-    const layer = S('g', {}, svg), home = {}, end = {}
+    // Dots still in the air when the drawing is rebuilt land at once.
+    for (const i of leave.slice(0, launched)) landed.add(i)
+    const layer = S('g', {}, svg)
     const dots = reasons.map((d, i) => {
-      const h = home[d.asked] = (home[d.asked] ?? -1) + 1, k = end[d.seen] = (end[d.seen] ?? -1) + 1
-      const [hx, hy] = at(d.asked), [ex, ey] = at(d.seen), [hdx, hdy] = sunflower(h, c), [edx, edy] = sunflower(k, c)
+      const [hx, hy] = at(d.asked), [ex, ey] = at(d.seen), [hdx, hdy] = sunflower(homeSlot[i], c), [edx, edy] = sunflower(endSlot[i], c)
       return {
-        ...d,
-        el: S('circle', { r, class: d.seen === 'others' ? 'dr-dot other' : 'dr-dot' }, layer),
+        ...d, i,
+        el: S('circle', { r, class: 'dr-dot', style: regionStyle(d) }, layer),
         path: arc([hx + hdx, hy + hdy], [ex + edx, ey + edy]),
-        // Golden-ratio steps spread the start times so the dots leave one by one.
-        delay: (i * 0.618034) % 1 * 0.45,
       }
     })
+    // A dot waits at home, is hidden while its comet flies, and shows in its pile once landed.
+    const put = (d) => {
+      const done = landed.has(d.i), flying = !done && rank[d.i] < launched, [px, py] = d.path(done ? 1 : 0)
+      d.el.setAttribute('cx', round(px))
+      d.el.setAttribute('cy', round(py))
+      d.el.classList.toggle('home', !done && !flying)
+      d.el.classList.toggle('away', flying)
+    }
 
-    // At rest, comets retrace the flights of one dot after another, and each dot lights up as its comet lands.
+    // A comet flies one dot's path and turns from the region asked for to the region seen. Comets first carry
+    // the dots, and then retrace the flights of one dot after another.
     const defs = S('defs', {}, svg), sparkLayer = S('g', { class: 'dr-sparks', 'aria-hidden': 'true' }, svg)
     let sparks = [], rings = [], order = [], turn = 0, due = 0, then = 0, made = 0
     const lit = new Map()
-    const spark = (d) => {
-      const id = `dr-spark-${made++}`, kind = d.seen === 'others' ? 'other' : ''
-      const grad = S('linearGradient', { id, gradientUnits: 'userSpaceOnUse', class: kind }, defs)
+    const spark = (d, carry) => {
+      const id = `dr-spark-${made++}`
+      const grad = S('linearGradient', { id, gradientUnits: 'userSpaceOnUse', style: regionStyle(d) }, defs)
       S('stop', { offset: 0, 'stop-opacity': 0 }, grad)
       S('stop', { offset: 1 }, grad)
-      const g = S('g', { class: `dr-spark ${kind}` }, sparkLayer)
+      const g = S('g', { class: 'dr-spark', style: regionStyle(d) }, sparkLayer)
       return {
-        d, grad, g, start: performance.now(),
+        d, carry, grad, g, start: performance.now(),
         tail: S('path', { stroke: `url(#${id})`, 'stroke-width': round(r * 2) }, g),
         glow: S('circle', { class: 'glow', r: round(r * 3.4) }, g),
         head: S('circle', { r: round(r * 1.7) }, g),
       }
+    }
+    const arrive = (d) => {
+      landed.add(d.i)
+      put(d)
     }
 
     // At the start, the cultures asked for. A chosen pile keeps only the cultures its dots come from.
@@ -304,7 +341,7 @@ export async function mountDrift(container) {
       }), homes, W, H)
     }
 
-    // At the end, the piles. Each one is a button.
+    // At the end, the piles. Each one is a button, and shows once its first dot lands.
     const pileLayer = S('g', { class: 'dr-piles' }, svg)
     const ends = piles.map((seen) => {
       const [px, py] = at(seen), n = count('seen', seen)
@@ -325,14 +362,10 @@ export async function mountDrift(container) {
 
     drawing = {
       draw() {
-        for (const d of dots) {
-          const [dx, dy] = d.path(ease(clamp((t - d.delay) / 0.55, 0, 1)))
-          d.el.setAttribute('cx', round(dx))
-          d.el.setAttribute('cy', round(dy))
-        }
-        origins.style.opacity = 1 - clamp(t / 0.15, 0, 1)
-        pileLayer.style.opacity = clamp((t - 0.85) / 0.15, 0, 1)
-        pileLayer.style.visibility = t > 0.85 ? '' : 'hidden'
+        for (const d of dots) put(d)
+        const filled = new Set([...landed].map((i) => reasons[i].seen))
+        for (const e of ends) e.g.classList.toggle('empty', !filled.has(e.seen))
+        origins.style.opacity = 1 - t
       },
       restyle() {
         plot.classList.toggle('picked', Boolean(picked))
@@ -348,18 +381,32 @@ export async function mountDrift(container) {
         turn = 0
         drawing.quiet()
       },
-      tick(now) {
-        due += Math.min(now - (then || now), 100) / 1000 * (picked ? 2.6 : 4.5)
+      // Without spawn, the comets in the air still land, and no new ones start. Landing a carried dot
+      // returns true, so the caller can redraw the piles and the labels.
+      tick(now, spawn) {
+        const carrying = launched < reasons.length
+        due = spawn ? due + Math.min(now - (then || now), 100) / 1000 * (carrying ? 16 : picked ? 2.6 : 4.5) : 0
         then = now
-        for (; due >= 1; due--) sparks.push(spark(order[turn++ % order.length]))
+        for (; due >= 1; due--) {
+          if (launched < reasons.length) {
+            const d = dots[leave[launched++]]
+            put(d)
+            sparks.push(spark(d, true))
+          } else if (landed.size === reasons.length) sparks.push(spark(order[turn++ % order.length], false))
+        }
+        let moved = false
         sparks = sparks.filter((s) => {
           const u = (now - s.start) / 2200
           if (u >= 1) {
             s.g.remove()
             s.grad.remove()
+            if (s.carry) {
+              arrive(s.d)
+              moved = true
+            }
             lit.set(s.d, now)
             const [rx, ry] = s.d.path(1)
-            rings.push({ el: S('circle', { class: `dr-ring ${s.d.seen === 'others' ? 'other' : ''}`, cx: round(rx), cy: round(ry) }, sparkLayer), start: now })
+            rings.push({ el: S('circle', { class: 'dr-ring', style: regionStyle(s.d), cx: round(rx), cy: round(ry) }, sparkLayer), start: now })
             return false
           }
           const points = Array.from({ length: 12 }, (_, k) => s.d.path(ease(clamp(u - 0.3 + k * 0.3 / 11, 0, 1))))
@@ -370,11 +417,14 @@ export async function mountDrift(container) {
             el.setAttribute('cx', round(x2))
             el.setAttribute('cy', round(y2))
           }
+          const p = ease(u).toFixed(2)
+          s.g.style.setProperty('--p', p)
+          s.grad.style.setProperty('--p', p)
           return true
         })
         // A landed dot swells and a ring spreads from it.
-        for (const [d, landed] of lit) {
-          const f = (now - landed) / 700
+        for (const [d, landedAt] of lit) {
+          const f = (now - landedAt) / 700
           d.el.setAttribute('r', f < 1 ? round(r * (1 + 1.4 * (1 - f) ** 2)) : r)
           if (f >= 1) lit.delete(d)
         }
@@ -385,11 +435,15 @@ export async function mountDrift(container) {
           ring.el.style.opacity = round(0.7 * (1 - f))
           return f < 1
         })
+        return moved
       },
+      idle: () => !sparks.length && !rings.length && !lit.size,
+      // Stops every comet. A carried dot lands at once.
       quiet() {
         for (const s of sparks) {
           s.g.remove()
           s.grad.remove()
+          if (s.carry) arrive(s.d)
         }
         for (const ring of rings) ring.el.remove()
         for (const d of lit.keys()) d.el.setAttribute('r', r)
@@ -405,7 +459,7 @@ export async function mountDrift(container) {
 
   function tell() {
     const text = picked ? pileText(picked)
-      : t < 1 ? 'Each dot is one written reason. It moves from the culture the prompt asked for to the culture the rater saw.'
+      : t < 1 ? 'Each dot is one written reason. It flies from the culture the prompt asked for to the culture the rater saw, and takes on the color of its region.'
       : 'Each dot is one written reason. Tap a pile to see where its dots come from.'
     if (text !== said) say.innerHTML = said = text
   }
@@ -426,76 +480,64 @@ export async function mountDrift(container) {
     language.textContent = e.language ? `Translated from ${e.language}` : 'Written in English'
   }
 
+  // Choosing a pile lands every dot still waiting, so the pile is complete.
   function pick(seen) {
+    if (launched < reasons.length) {
+      launched = reasons.length
+      for (const i of leave) landed.add(i)
+    }
     picked = picked === seen ? null : seen
     nth = 0
     drawing.restyle()
-    tell()
+    update()
     showExample()
   }
 
-  function set(value) {
-    t = value
-    range.value = Math.round(t * 100)
-    range.setAttribute('aria-valuetext', t === 0 ? 'Asked for' : t === 1 ? 'Raters saw' : `${range.value}%`)
+  function update() {
+    t = landed.size / reasons.length
     drawing.draw()
     tell()
     wake()
   }
 
-  // The comets fly only at the end, while the map is on screen, and never for readers who ask for less motion.
-  let shown = false, ambient = 0
+  // The comets fly once the map has come into view, while it is on screen, and never for readers who ask
+  // for less motion. They rest while the pointer or the keyboard is on the map, and the hint in the corner says so.
+  const invite = matchMedia('(hover: hover)').matches ? 'Point at the map to pause' : 'Touch the map to pause'
+  let started = false, shown = false, ambient = 0, holding = false
   function wake() {
-    const run = !still && t === 1 && shown && !document.hidden
-    if (run && !ambient) {
+    const run = !still && started && shown && !document.hidden
+    hint.hidden = !started
+    hint.classList.toggle('on', holding)
+    hint.lastChild.textContent = holding ? 'Paused' : invite
+    if (run && !holding && !ambient) {
+      // While the map rests, the comets in the air still land before the loop ends.
       ambient = requestAnimationFrame(function loop(now) {
-        drawing.tick(now)
-        ambient = requestAnimationFrame(loop)
+        if (drawing.tick(now, !holding)) update()
+        ambient = !holding || !drawing.idle() ? requestAnimationFrame(loop) : 0
       })
     }
     if (!run && ambient) {
       cancelAnimationFrame(ambient)
       ambient = 0
       drawing.quiet()
+      update()
     }
   }
-
-  function stop() {
-    cancelAnimationFrame(raf)
-    raf = 0
-    button.innerHTML = icons.play
-    button.setAttribute('aria-label', 'Play')
+  const hold = (on) => () => {
+    holding = on
+    wake()
   }
-  function play() {
-    stop()
-    if (still) return set(t < 1 ? 1 : 0)
-    const from = t < 1 ? t : 0, start = performance.now()
-    button.innerHTML = icons.pause
-    button.setAttribute('aria-label', 'Pause')
-    const step = (now) => {
-      set(Math.min(1, from + (now - start) / 3200))
-      if (t < 1) raf = requestAnimationFrame(step)
-      else stop()
-    }
-    raf = requestAnimationFrame(step)
-  }
+  plot.onpointerenter = hold(true)
+  plot.onpointerleave = hold(false)
+  plot.addEventListener('focusin', hold(true))
+  plot.addEventListener('focusout', hold(false))
 
-  // Play once when the map comes into view, unless the reader has already used the controls.
-  const autoplay = new IntersectionObserver(([entry]) => {
+  const begin = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return
-    autoplay.disconnect()
-    play()
+    begin.disconnect()
+    started = true
+    wake()
   }, { threshold: 0.5 })
-  button.onclick = () => {
-    autoplay.disconnect()
-    if (raf) stop()
-    else play()
-  }
-  range.oninput = () => {
-    autoplay.disconnect()
-    stop()
-    set(range.value / 100)
-  }
   next.onclick = () => {
     nth++
     showExample()
@@ -505,14 +547,15 @@ export async function mountDrift(container) {
   }
 
   build()
-  set(t)
+  update()
   let width = plot.clientWidth
   new ResizeObserver(() => {
     if (plot.clientWidth === width) return
     width = plot.clientWidth
     build()
+    update()
   }).observe(plot)
-  if (!still) autoplay.observe(plot)
+  if (!still) begin.observe(plot)
   new IntersectionObserver(([entry]) => {
     shown = entry.isIntersecting
     wake()
