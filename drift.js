@@ -277,14 +277,15 @@ export async function mountDrift(container) {
 
   // The drawing is rebuilt when the width changes. The chosen pile and the example live outside it.
   function build() {
-    const W = plot.clientWidth, [west, east] = land.lon, [north, south] = land.lat
-    const H = Math.round(W * (north - south) / (east - west))
+    const W = plot.clientWidth, [west, east] = land.lon, [north, south] = land.lat, phone = W < 520
+    // A phone is too narrow for the labels, so its map is drawn taller, like a Mercator map, to give them room.
+    const H = Math.round(W * (north - south) / (east - west) * (phone ? 1.35 : 1))
     const x = (lon) => (lon - west) / (east - west) * W, y = (lat) => (north - lat) / (north - south) * H
     const at = (name) => [x(place[name][0]), y(place[name][1])]
     const c = Math.max(1.25, W / 362), r = c * 0.62
     const extent = (n) => c * Math.sqrt(n) + r
     plot.replaceChildren(hint)
-    plot.classList.toggle('phone', W < 520)
+    plot.classList.toggle('phone', phone)
     const svg = S('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}` }, plot)
     const lr = round(land.step * W / (east - west) * 0.3)
     S('path', {

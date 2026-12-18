@@ -955,10 +955,6 @@ sup .coreMark {
   display: none;
 }
 @media (max-width: 850px) {
-  /* The big title already names the site. The bar shows the name once the globe docks in it. */
-  body:not(:has(.planet.floating)) #brand {
-    visibility: hidden;
-  }
   .actions,
   .actions .resources {
     justify-content: center;
