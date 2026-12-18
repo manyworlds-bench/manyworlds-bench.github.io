@@ -3,10 +3,10 @@ import { $, modal, science } from './ui.js'
 import { drawCoverage } from './coverage.js'
 import { loadRecordings, showPaperLink } from './release.js'
 import { reviewStories } from './media.js'
-import { mountChapterVideos } from './chapter-videos.js'
+import { mountFilms } from './film.js'
 
 showPaperLink()
-mountChapterVideos()
+mountFilms()
 const menu = $('#hamburger')
 function setMenu(open) {
   menu.setAttribute('aria-expanded', open)

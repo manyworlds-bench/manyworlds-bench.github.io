@@ -819,3 +819,60 @@ sup .coreMark {
     width: calc(var(--dock-size) - 4px);
   }
 }
+
+/* The opening fills the screen, over real clips playing blurred and dimmed. film.js also puts
+   clips behind the chapter titles, styled in scenes.css. #top gets no layer of its own: the docked
+   miniature globe inside it must rise above the menu bar. */
+#top.filmed {
+  position: relative;
+  background: none;
+}
+#top.filmed .hero {
+  min-height: calc(100svh - var(--nav));
+}
+.clipFilm {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  background: #14130e;
+}
+/* The reel comes blurred. A plain layer dims it: a CSS filter on a full-screen video costs every frame. */
+.clipFilm video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.clipFilm::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #14130e94;
+}
+/* Over the dark film, the opening's text turns white. */
+#top.filmed :is(#intro, .hint, #controls) {
+  --ink: #fff;
+  --body: #eef2ee;
+  --mute: #cdd8d2;
+  color: var(--body);
+}
+#top.filmed #authors {
+  color: #eef2ee;
+}
+#filmButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--ink);
+}
+#filmButton[hidden] {
+  display: none;
+}
+#filmButton::before {
+  content: '';
+  width: 0.7em;
+  height: 0.8em;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}

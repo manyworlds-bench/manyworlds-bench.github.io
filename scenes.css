@@ -102,12 +102,55 @@ main {
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 3h2v2h2V3h2v2h2V3h2v2h2V3h2v2h2V3h2v18h-2v-2h-2v2h-2v-2h-2v2h-2v-2H9v2H7v-2H5v2H3zm4 4v10h10V7z' fill-rule='evenodd'/%3E%3C/svg%3E");
 }
 
-/* Chapters 01 to 03 open with a short video under the title. */
-.chapterVideo {
+/* Chapters 01 to 03 show real clips behind the title, blurred and dark, and the title turns white. */
+.scene.filmed {
+  --ink-tone: #fff;
+  color: #fff;
+}
+.scene.filmed h2,
+.scene.filmed .lead {
+  color: #fff;
+}
+.scene.filmed::after {
+  color: #ffffff1c;
+}
+.scene > .clipFilm {
+  inset: 0 auto;
+  left: 50%;
+  width: 100vw;
+  translate: -50%;
+}
+/* The player fills the screen. Its title is for screen readers only. */
+dialog.videoModal {
+  width: 100vw;
+  height: 100svh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #000;
+}
+dialog.videoModal h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+dialog.videoModal #detail,
+dialog.videoModal video {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  margin-top: 1.8rem;
-  border-radius: 12px;
-  background: #14130e;
+  height: 100%;
+}
+dialog.videoModal video {
+  object-fit: contain;
+}
+dialog.videoModal #close {
+  z-index: 1;
+  border-radius: 99px;
+  background: #ffffff26;
+  color: #fff;
 }
