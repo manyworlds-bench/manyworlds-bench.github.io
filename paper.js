@@ -70,25 +70,21 @@ $('#authors .more button').onclick = () => {
   $('#authors').classList.add('all')
   $('#authors .more').remove()
 }
-// The opening's own links glide to their section.
-for (const link of document.querySelectorAll('.actions a[href^="#"]')) {
-  link.onclick = (e) => {
-    e.preventDefault()
-    const smooth = !matchMedia('(prefers-reduced-motion:reduce)').matches
-    $(link.hash).scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' })
-    history.pushState(null, '', link.hash)
-  }
-}
-// Links back to the atlas go to the top of the page and leave the address without a #top.
-for (const link of document.querySelectorAll('a[href="#top"]')) {
-  link.addEventListener('click', (e) => {
-    e.preventDefault()
-    const smooth = !matchMedia('(prefers-reduced-motion:reduce)').matches
-    scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' })
-    $('#top').focus({ preventScroll: true })
-    if (location.hash) history.pushState(null, '', location.pathname + location.search)
-  })
-}
+// Links within the page glide to their section and leave the address as it is, without a #section.
+document.addEventListener('click', (e) => {
+  const link = e.target.closest('a[href^="#"]')
+  if (!link || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+  const target = document.getElementById(link.hash.slice(1))
+  if (!target) return
+  e.preventDefault()
+  const behavior = matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'
+  if (target.id === 'top') scrollTo({ top: 0, behavior })
+  else target.scrollIntoView({ behavior })
+  // Keyboard users continue from the section, as they would after a normal jump.
+  if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1')
+  target.focus({ preventScroll: true })
+  if (location.hash) history.pushState(null, '', location.pathname + location.search)
+})
 $('#affiliations').onclick = () =>
   modal(
     `<h2 id="dialogTitle">Authors &amp; affiliations</h2><div class="names">${names}</div><ol>${Object.values(

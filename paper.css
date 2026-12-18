@@ -186,7 +186,8 @@ nav a[aria-current] {
 #hamburger {
   display: none;
 }
-#top:focus {
+/* A section focused by a jump link draws no outline around itself. */
+[tabindex='-1']:focus {
   outline: none;
 }
 #top {
