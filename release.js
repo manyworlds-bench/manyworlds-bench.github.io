@@ -39,7 +39,6 @@ export function showResourceLinks(links = { codeLink: codeURL, dataLink: dataURL
     link.target = '_blank'
     link.rel = 'noopener'
     link.removeAttribute('aria-disabled')
-    link.querySelector('small').remove()
   }
 }
 

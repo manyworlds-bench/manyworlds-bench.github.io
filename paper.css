@@ -876,7 +876,7 @@ sup .coreMark {
   background: currentColor;
   clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
-/* The code and dataset links take their own smaller row under the main links. No label breaks. */
+/* The code and dataset links take their own row of outlined buttons with their logos (Simple Icons, CC0). */
 .actions {
   flex-wrap: wrap;
   row-gap: 0.9em;
@@ -884,17 +884,28 @@ sup .coreMark {
 .actions .resources {
   flex-basis: 100%;
   display: flex;
-  gap: 1.6em;
-  font-size: 0.92em;
+  flex-wrap: wrap;
+  gap: 0.8em;
 }
-.actions > * {
-  white-space: nowrap;
-}
-.actions a[aria-disabled] {
-  opacity: 0.6;
+.actions .resources a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  min-height: 42px;
+  padding: 0 1.1rem;
+  border: 1.5px solid currentColor;
+  border-radius: 99px;
   cursor: default;
 }
-.actions a small {
-  font-weight: 400;
-  font-size: 0.8em;
+.actions .resources a[href] {
+  cursor: pointer;
 }
+.actions .resources a::before {
+  content: '';
+  width: 1.25em;
+  height: 1.25em;
+  background: currentColor;
+  mask: var(--logo) center / contain no-repeat;
+}
+#codeLink { --logo: url(github.svg); }
+#dataLink { --logo: url(huggingface.svg); }
