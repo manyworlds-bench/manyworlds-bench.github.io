@@ -1,11 +1,12 @@
 import { destinations } from './authors.js'
 import { $, modal, science } from './ui.js'
 import { drawCoverage } from './coverage.js'
-import { loadRecordings, showPaperLink } from './release.js'
+import { loadRecordings, showPaperLink, showResourceLinks } from './release.js'
 import { reviewStories } from './media.js'
 import { mountFilms } from './film.js'
 
 showPaperLink()
+showResourceLinks()
 mountFilms()
 const menu = $('#hamburger')
 function setMenu(open) {

@@ -1,5 +1,8 @@
 // Populate only with public, cleared material. Local review is a separate server feature.
 export const paperURL = null
+// Placeholders until the code and the dataset are public. Each link turns on once its URL is set.
+export const codeURL = null
+export const dataURL = null
 export const originals = []
 // Chapter 01 plays one real recording. Generated clips stay out of the chapters: the explorer shows them.
 const filled = (value) => typeof value === 'string' && value.trim().length > 0
@@ -25,6 +28,18 @@ export function showPaperLink(url = paperURL) {
     link.target = '_blank'
     link.rel = 'noopener'
     document.querySelector(selector).append(link)
+  }
+}
+
+export function showResourceLinks(links = { codeLink: codeURL, dataLink: dataURL }) {
+  for (const [id, url] of Object.entries(links)) {
+    if (!/^https:\/\/(github\.com|huggingface\.co)\//.test(url)) continue
+    const link = document.getElementById(id)
+    link.href = url
+    link.target = '_blank'
+    link.rel = 'noopener'
+    link.removeAttribute('aria-disabled')
+    link.querySelector('small').remove()
   }
 }
 
