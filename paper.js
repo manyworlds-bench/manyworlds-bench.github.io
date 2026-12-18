@@ -79,6 +79,16 @@ for (const link of document.querySelectorAll('.actions a[href^="#"]')) {
     history.pushState(null, '', link.hash)
   }
 }
+// Links back to the atlas go to the top of the page and leave the address without a #top.
+for (const link of document.querySelectorAll('a[href="#top"]')) {
+  link.addEventListener('click', (e) => {
+    e.preventDefault()
+    const smooth = !matchMedia('(prefers-reduced-motion:reduce)').matches
+    scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' })
+    $('#top').focus({ preventScroll: true })
+    if (location.hash) history.pushState(null, '', location.pathname + location.search)
+  })
+}
 $('#affiliations').onclick = () =>
   modal(
     `<h2 id="dialogTitle">Authors &amp; affiliations</h2><div class="names">${names}</div><ol>${Object.values(
