@@ -1,8 +1,6 @@
 import { localData, posterURL, previewURL } from './media.js'
-import { releasedPairs } from './release.js'
 
-export async function modelExamples(publicRecordings) {
-  if (publicRecordings) return releasedPairs(publicRecordings)
+export async function modelExamples() {
   const clips = await localData('models.json', [])
   return clips.map(clip => ({ ...clip, src: previewURL(clip), poster: posterURL(clip) }))
 }
@@ -10,7 +8,7 @@ export async function modelExamples(publicRecordings) {
 const waiting = `<div class="model-wait">
   <svg aria-hidden="true" viewBox="0 0 34 28"><rect x="2" y="5" width="21" height="18" rx="4"/>
     <path d="M23 11l9-5v16l-9-5z"/></svg>
-  <span>Preview coming soon</span>
+  <span>No preview</span>
 </div>`
 
 function setting(clip) {

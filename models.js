@@ -58,8 +58,8 @@ function modelRow(model, hasVideo, judge) {
     </button>`
 }
 
-export async function mountExplorer(root, { generators, judges }, publicRecordings) {
-  const clips = await modelExamples(publicRecordings)
+export async function mountExplorer(root, { generators, judges }) {
+  const clips = await modelExamples()
   const narrow = matchMedia('(max-width: 800px)')
   const clipsFor = model => clips.filter(c => c.model === model.name)
   const detail = document.createElement('div')
@@ -203,10 +203,6 @@ export async function mountExplorer(root, { generators, judges }, publicRecordin
     }
   }
   show('all')
-  publicRecordings?.generator.signal.addEventListener('abort', () => {
-    clips.length = 0
-    show(category, current?.id)
-  }, { once: true })
   window.addEventListener('hashchange', followLink)
   return followLink
 }

@@ -165,19 +165,23 @@ const sunflower = (k, c) => [c * Math.sqrt(k + 0.5) * Math.cos(k * 2.39996), c *
 const spotsAround = (r) => [[0, r + 12, 'middle'], [0, -r - 5, 'middle'], [r + 4, 4, 'start'], [-r - 4, 4, 'end'],
   [r, -r - 5, 'end'], [-r, -r - 5, 'start'], [r, r + 12, 'end'], [-r, r + 12, 'start']]
 
-// Put each label at its first spot inside the drawing that clears the piles and the labels placed
-// before it. A label with no such spot is dropped when optional.
-function placeLabels(labels, circles, W, H) {
-  const boxes = []
+// Put each label at its first spot inside the drawing that clears the piles, the boxes already taken and the
+// labels placed before it. A label may ignore one taken box, its skip. A label with no such spot is dropped
+// when optional. Returns the boxes of the labels placed, in order.
+function placeLabels(labels, circles, W, H, taken = []) {
+  const boxes = [...taken], placed = []
+  let skip
   const clear = (b) => b.x >= 0 && b.x + b.width <= W && b.y >= 0 && b.y + b.height <= H &&
-    boxes.every((o) => b.x > o.x + o.width + 3 || b.x + b.width + 3 < o.x || b.y > o.y + o.height || b.y + b.height < o.y) &&
+    boxes.every((o) => o === skip || b.x > o.x + o.width + 3 || b.x + b.width + 3 < o.x || b.y > o.y + o.height || b.y + b.height < o.y) &&
     circles.every(([x, y, r]) => Math.hypot(x - clamp(x, b.x, b.x + b.width), y - clamp(y, b.y, b.y + b.height)) > r + 1)
   const move = (el, x, y, anchor) => {
     el.setAttribute('x', x)
     el.setAttribute('y', y)
     el.setAttribute('text-anchor', anchor)
   }
-  for (const { el, x, y, r, optional } of labels) {
+  for (const label of labels) {
+    const { el, x, y, r, optional } = label
+    skip = label.skip
     const spots = spotsAround(r)
     const fits = ([dx, dy, anchor]) => {
       move(el, x + dx, y + dy, anchor)
@@ -202,8 +206,11 @@ function placeLabels(labels, circles, W, H) {
       const best = tries.reduce((p, q) => q.area < p.area ? q : p)
       move(el, best.x, best.y, best.anchor)
     }
-    boxes.push(el.getBBox())
+    const box = el.getBBox()
+    boxes.push(box)
+    placed.push(box)
   }
+  return placed
 }
 
 // The world region of each culture asked for and of each pile. A dot turns from the first color to the second
@@ -329,8 +336,9 @@ export async function mountDrift(container) {
       put(d)
     }
 
-    // At the start, the cultures asked for. A chosen pile keeps only the cultures its dots come from. A culture
-    // that is also a pile sits at the same spot, so its label hides once the pile's own label shows.
+    // At the start, the cultures asked for. A chosen pile keeps only the cultures its dots come from. Their
+    // labels keep clear of the pile labels. A culture that is also a pile sits at the same spot, so its label
+    // hides once the pile's own label shows, and may share that label's spot.
     const origins = S('g', { class: 'dr-origins', 'aria-hidden': 'true' }, svg)
     const homes = asked.map((a) => [...at(a), extent(count('asked', a))])
     let originLabels = []
@@ -339,9 +347,9 @@ export async function mountDrift(container) {
       const shown = asked.filter((a) => !picked || named[a][picked]).sort((p, q) => count('asked', q) - count('asked', p))
       originLabels = shown.map((a) => {
         const [px, py, pr] = homes[asked.indexOf(a)]
-        return { a, el: T(origins, a), x: px, y: py, r: pr, optional: true }
+        return { a, el: T(origins, a), x: px, y: py, r: pr, optional: true, skip: pileBoxes.get(a) }
       })
-      placeLabels(originLabels, homes, W, H)
+      placeLabels(originLabels, homes, W, H, [...pileBoxes.values()])
     }
 
     // At the end, the piles. Each one is a button, and shows once its first dot lands.
@@ -358,7 +366,8 @@ export async function mountDrift(container) {
       }
       return { seen, g, label: { el: T(g, nameOf(seen), seen in names ? 'it' : ''), x: px, y: py, r: extent(n) } }
     })
-    placeLabels(ends.map((e) => e.label), ends.map(({ label }) => [label.x, label.y, label.r]), W, H)
+    const placed = placeLabels(ends.map((e) => e.label), ends.map(({ label }) => [label.x, label.y, label.r]), W, H)
+    const pileBoxes = new Map(ends.map((e, i) => [e.seen, placed[i]]))
     svg.onclick = (event) => {
       if (picked && !event.target.closest('.dr-pile')) pick(picked)
     }

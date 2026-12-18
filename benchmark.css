@@ -413,3 +413,36 @@
 @media (prefers-reduced-motion: reduce) {
   .frame-bars i::before, .result-dial circle + circle { transition: none; }
 }
+.model-film .ex-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 0.45rem;
+  font-size: 0.93rem;
+}
+.model-film .ex-play {
+  min-height: 44px;
+  min-width: 4.2rem;
+  font-weight: 600;
+  justify-content: flex-start;
+}
+.model-film .ex-controls input {
+  flex: 1;
+  height: 44px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  appearance: none;
+  background: linear-gradient(to right, var(--ink) var(--progress), #c8d2ca 0) center / 100% 4px
+    no-repeat;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+.model-film .ex-controls input::-webkit-slider-thumb {
+  appearance: none;
+  height: 14px;
+  width: 14px;
+  border-radius: 50%;
+  background: var(--ink);
+}

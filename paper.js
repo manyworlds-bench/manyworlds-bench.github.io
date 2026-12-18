@@ -90,20 +90,15 @@ updateNav()
 // The tour, the collection and the drift chart work independently of the recordings.
 const initialHash = location.hash
 const pipeline = $('#pipeline')
-const generator = $('#generatorExample')
-const judge = $('#judgeExample')
-const chapters = Promise.all([import('./pipeline.js'), import('./examples.js')])
+const chapters = import('./pipeline.js')
 async function renderStories(recordings) {
-  const [{ mountPipeline }, { mountExamples }] = await chapters
+  const { mountPipeline } = await chapters
   mountPipeline(pipeline, recordings?.data)
-  mountExamples(generator, judge, recordings)
 }
 const recordings = Promise.resolve(reviewStories)
   .then((review) => loadRecordings(review, () => renderStories()))
 const [followModelLink] = await Promise.all([
-  import('./benchmark.js').then(async ({ mountResults }) =>
-    mountResults(reviewStories ? null : await recordings),
-  ).catch((error) => {
+  import('./benchmark.js').then(({ mountResults }) => mountResults()).catch((error) => {
     console.error('Benchmark results unavailable', error)
     $('#findings').textContent = 'The results could not load. Refresh the page to try again.'
     $('#models').hidden = true

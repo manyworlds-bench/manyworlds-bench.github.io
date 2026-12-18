@@ -98,11 +98,11 @@ function renderFindings(root, { miss, openMean, judges }) {
   updateJudge()
 }
 
-export async function mountResults(publicRecordings) {
+export async function mountResults() {
   const response = await fetch('results.json')
   if (!response.ok) throw new Error('Results data could not load')
   const results = await response.json()
-  const followLink = await mountExplorer($('#explorer'), results, publicRecordings)
+  const followLink = await mountExplorer($('#explorer'), results)
   renderFindings($('#findings'), results)
   return followLink
 }
