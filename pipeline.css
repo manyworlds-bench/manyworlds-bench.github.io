@@ -208,9 +208,10 @@
     transition: none;
   }
 }
-/* The recording's two descriptions fade in at step 3, "Describe both parts". Their space stays reserved. */
+/* The descriptions show from the start, faded, so the space under the video is never empty. They come to
+   full strength at step 3, when the annotator describes both parts. */
 #pipeline .pl-recording .pl-strip span {
-  opacity: 0;
+  opacity: 0.3;
   transition: opacity 0.6s;
 }
 #pipeline .pl-recording[data-step='2'] .pl-strip span {
