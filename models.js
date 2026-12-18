@@ -123,9 +123,10 @@ export async function mountExplorer(root, { generators, judges }) {
         <div><h4>${escapeText(model.name)}</h4>
         <span>${escapeText(caption.join(' · '))}</span></div>
       </div>
-      <div class="model-preview"></div>
+      ${model.text ? '<div class="model-preview"></div>' : ''}
       <div class="model-breakdown">${breakdown(model)}</div>`
-    stopPreview = mountPreview(detail.querySelector('.model-preview'), clipsFor(model))
+    // AI judges score videos but have none of their own, so their panel has no preview box.
+    if (model.text) stopPreview = mountPreview(detail.querySelector('.model-preview'), clipsFor(model))
   }
 
   function show(group, id) {
