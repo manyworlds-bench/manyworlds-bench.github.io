@@ -4,7 +4,7 @@ export const destinations = {
   'Farid Adilazuarda': ['https://faridlazuarda.github.io/'],
   'Nina Gregorio': ['https://naiina.github.io/'],
   'Gilleasbuig Peterson': ['https://uk.linkedin.com/in/gilleasbuig', 'LinkedIn profile'],
-  'Alexandra Birch-Mayne': ['http://homepages.inf.ed.ac.uk/abmayne/'],
+  'Alexandra Birch': ['http://homepages.inf.ed.ac.uk/abmayne/'],
   'Damaris Stephanie Ndjebayi': [
     'https://mila.quebec/fr/annuaire/damaris-stephanie-ndjebayi',
     'Mila profile',
