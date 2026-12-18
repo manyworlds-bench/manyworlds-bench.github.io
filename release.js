@@ -9,7 +9,7 @@ const filled = (value) => typeof value === 'string' && value.trim().length > 0
 function complete(clips) {
   if (!Array.isArray(clips) || clips.length !== 1) return false
   const [data] = clips
-  return data?.event === 'sydney' && [data.id, data.credit, data.title].every(filled) && data.split === 5
+  return data?.event === 'goma' && [data.id, data.credit, data.title].every(filled) && data.split === 5 && data.seconds > data.split
 }
 
 export function readySet(clips) {
@@ -65,13 +65,13 @@ export async function loadRecordings(review, onFailure) {
     await new Promise((resolve, reject) => {
       video.muted = video.playsInline = true
       video.preload = 'metadata'
-      video.poster = folder + 'sydney.jpg'
+      video.poster = folder + clip.event + '.jpg'
       signal.addEventListener('abort', () => reject(new Error('Recording unavailable')), { once: true })
       video.addEventListener('error', fail, { signal })
       video.onloadedmetadata = () => (video.duration > 0 && video.videoWidth ? resolve() : fail())
-      video.src = folder + 'sydney.mp4'
+      video.src = folder + clip.event + '.mp4'
     })
-    if (signal.aborted || Math.abs(video.duration - 10) > 0.1) {
+    if (signal.aborted || Math.abs(video.duration - clip.seconds) > 0.1) {
       fail()
       return
     }

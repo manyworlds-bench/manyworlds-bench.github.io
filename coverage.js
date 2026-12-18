@@ -150,7 +150,7 @@ export function drawCoverage(container, data) {
         </div>
       </details>
       <figcaption>
-        Counts cover the full release. The evaluation used 20 cultures and excluded the Surinamese collection.
+        Counts cover the full release, including the Surinamese collection. To our knowledge, ManyWorlds is the first dataset to include Surinamese culture. The evaluation used the other 20 cultures.
       </figcaption>
     </figure>`
 

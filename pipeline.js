@@ -18,11 +18,11 @@ const illustratedSteps = [
 const recordingSteps = [
   [
     'Find a continuous shot',
-    'A curator finds footage of a light show in Sydney.',
+    'A curator finds footage of a goma fire ritual in Japan.',
   ],
   [
     'Split at the action',
-    'An annotator cuts the clip at five seconds, while the figure is still moving.',
+    'An annotator cuts the clip at five seconds, while the men are still crossing the ashes.',
   ],
   [
     'Describe both parts',
@@ -150,15 +150,15 @@ export function mountPipeline(container, recording) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
   const controller = new AbortController()
   const { signal } = controller
-  const controlName = video ? 'Sydney Opera House video' : 'data collection animation'
+  const controlName = video ? 'goma fire ritual video' : 'data collection animation'
 
   container.innerHTML = `<div class="pl-grid">
     <figure class="pl-player ${video ? 'pl-recording' : 'pl-illustrated'}">
       <div class="pl-stage">
         <div data-reference="australia">${video ? '' : harbour()}</div>
-        <span class="pl-stamp">Australia · ${video ? 'Real footage' : 'Illustration'}</span>
+        <span class="pl-stamp">${video ? 'Japan · Real footage' : 'Australia · Illustration'}</span>
       </div>
-      <div class="pl-strip">
+      <div class="pl-strip"${video ? ` style="grid-template-columns: ${cut}fr ${duration - cut}fr"` : ''}>
         ${
           video
             ? `<div><b>Opening</b></div>
@@ -208,6 +208,16 @@ export function mountPipeline(container, recording) {
     video.controls = false
     video.setAttribute('aria-label', recording.title)
     container.querySelector('[data-reference]').append(video)
+    // Under each half, the annotator's own description of it in quotes, then its English translation.
+    container.querySelectorAll('.pl-strip > div').forEach((half, i) => {
+      const quote = document.createElement('span')
+      quote.lang = 'ja'
+      quote.textContent = `“${[recording.opening, recording.ending][i]}”`
+      const english = document.createElement('span')
+      english.className = 'pl-english'
+      english.textContent = [recording.openingEnglish, recording.endingEnglish][i]
+      half.append(quote, english)
+    })
     const credit = document.createElement('figcaption')
     credit.append(recording.title + ' · ')
     if (recording.source) {

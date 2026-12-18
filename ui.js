@@ -7,7 +7,9 @@ export const escapeText = (value) =>
     /[&<>"']/g,
     (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch],
   )
-export const fmt = (n) => n.toLocaleString('en-US')
+// One formatter for every number, because toLocaleString builds a new one on each call.
+const numbers = new Intl.NumberFormat('en-US')
+export const fmt = (n) => numbers.format(n)
 
 export function modal(html, type = '') {
   document.querySelectorAll('video').forEach((v) => v.pause())

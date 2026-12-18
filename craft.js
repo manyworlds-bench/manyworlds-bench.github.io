@@ -4,7 +4,7 @@ export function build(type,mini=false){
 let root=new T.Group(),g=new T.Group();root.add(g);g.rotation.x=.32;g.rotation.y=-.28
 let positions=[],colors=[],normals=[]
 function add(geo,c,x,y,z,w,h,d,rz=0,ry=0){
-let q=geo.index?geo.toNonIndexed():geo;q.scale(w,h,d);q.rotateY(ry);q.rotateZ(rz);q.translate(x,y,z);q.computeVertexNormals();positions.push(...q.attributes.position.array);normals.push(...q.attributes.normal.array);let col=new T.Color(c);for(let i=0;i<q.attributes.position.count;i++)colors.push(col.r,col.g,col.b)}
+geo.deleteAttribute('normal');geo.deleteAttribute('uv');let q=geo.index?geo.toNonIndexed():geo;q.scale(w,h,d);q.rotateY(ry);q.rotateZ(rz);q.translate(x,y,z);q.computeVertexNormals();positions.push(q.attributes.position.array);normals.push(q.attributes.normal.array);let col=new T.Color(c),rgb=new Float32Array(q.attributes.position.array.length);for(let i=0;i<rgb.length;i+=3)rgb[i]=col.r,rgb[i+1]=col.g,rgb[i+2]=col.b;colors.push(rgb)}
 const box=(...a)=>add(new T.BoxGeometry(),...a),ball=(...a)=>add(new T.IcosahedronGeometry(1,0),...a),cyl=(c,x,y,z,r,h,t=r,n=10)=>add(new T.CylinderGeometry(t,r,h,n),c,x,y,z,1,1,1),cone=(c,x,y,z,r,h,n=7)=>cyl(c,x,y,z,r,h,0,n)
 function tree(x,z,s,c=green){cyl(wood,x,.33*s,z,.046*s,.66*s);for(let i=0;i<3;i++)cone(i==1?0x51815a:c,x,(.44+i*.23)*s,z,(.29-.044*i)*s,.54*s)}
 function flower(x,z,s){cyl(wood,x,.34*s,z,.055*s,.68*s);for(let i=0;i<6;i++)ball([0xf49986,0xfbc4ae,0xdf6961][i%3],x+Math.cos(i*2)*s*.21,s*(.74+.14*Math.sin(i*2)),z+Math.sin(i)*.14,.24*s,.22*s,.2*s)}
@@ -113,4 +113,4 @@ orb(gold,0,.18,.1,.077);break
 case 'opera':
 box(clay,0,.21,0,1.87,.29,1.21);for(let a of [-1,1])for(let j=0;j<3;j++){let x=-.88+j*.48,h=[.73,1.21,1.58][j];let shape=new T.Shape();shape.moveTo(x,.34);shape.quadraticCurveTo(x+.04,h,x+.82,h);shape.quadraticCurveTo(x+.49,.62,x+.52,.34);add(new T.ExtrudeGeometry(shape,{depth:.41,bevelThickness:.028,bevelSize:.03,bevelSegments:2}),j%2?cream:white,0,0,a*.31-.21,1,1,1)}break
 default:throw Error(type)}
-let geo=new T.BufferGeometry();for(let [name,array] of Object.entries({position:positions,color:colors,normal:normals}))geo.setAttribute(name,new T.Float32BufferAttribute(array,3));let mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:1,side:T.DoubleSide}));g.add(mesh);return root}
+let geo=new T.BufferGeometry();for(let [name,parts] of Object.entries({position:positions,color:colors,normal:normals})){let array=new Float32Array(parts.reduce((n,p)=>n+p.length,0)),k=0;for(let p of parts){array.set(p,k);k+=p.length}geo.setAttribute(name,new T.BufferAttribute(array,3))};let mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:1,side:T.DoubleSide}));g.add(mesh);return root}

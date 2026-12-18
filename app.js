@@ -41,18 +41,24 @@ try {
 let canvas = renderer?.domElement || document.createElement('canvas')
 canvas.style.position = 'relative'
 world.insertBefore(canvas, labels)
-function pixels(im) {
+function drawn(im, settings) {
   let c = document.createElement('canvas')
   c.width = im.width
   c.height = im.height
-  let ctx = c.getContext('2d')
-  ctx.drawImage(im, 0, 0)
-  return ctx.getImageData(0, 0, c.width, c.height).data
+  c.getContext('2d', settings).drawImage(im, 0, 0)
+  return c
 }
-let tex = new T.Texture(map)
+function pixels(im) {
+  return drawn(im, { willReadFrequently: true })
+    .getContext('2d')
+    .getImageData(0, 0, im.width, im.height).data
+}
+// The maps go to the GPU from canvas copies. Uploading an image itself makes Chrome decode it
+// again on the main thread, which froze the page for about 100 ms.
+let tex = new T.Texture(drawn(map))
 tex.colorSpace = T.SRGBColorSpace
 tex.needsUpdate = true
-let bump = new T.Texture(height)
+let bump = new T.Texture(drawn(height))
 bump.needsUpdate = true
 let sphere = new T.Mesh(
   new T.SphereGeometry(1, 192, 128),
@@ -630,6 +636,12 @@ load('pick.png').then((im) => {
 })
 // Compile the globe's shaders in the background so the first frame does not freeze the page.
 await renderer?.compileAsync(scene, cam)
+// Upload the maps here, apart from the start-up work above, so the two never freeze the page together.
+// Then keep only the images, so the canvas copies can be freed.
+for (const [t, im] of [[tex, map], [bump, height]]) {
+  renderer?.initTexture(t)
+  t.image = im
+}
 $('#tip').remove()
 new ResizeObserver(resize).observe(world)
 document.fonts.ready.then(resize)
