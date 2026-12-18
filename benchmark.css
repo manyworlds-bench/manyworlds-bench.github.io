@@ -1,11 +1,15 @@
-:is(#results, .chapter-finding) {
+#results {
   --faint: #e5e9df;
   --warm: #b04b2b;
   font-variant-numeric: tabular-nums;
 }
 #results h2 { max-width: none; }
 #results .lead { max-width: 70ch; }
-.chapter-finding { margin-top: 1.8rem; }
+#findings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 3vw, 3rem);
+}
 .finding {
   display: flex;
   flex-direction: column;
@@ -389,18 +393,18 @@
 .model-breakdown summary { cursor: pointer; font-weight: 600; color: var(--teal); }
 .model-breakdown details p { margin-block: .75rem; color: var(--body); }
 
-/* One card per row: the chart on the left, its control and sentence on the right. */
-@media (min-width: 661px) {
+@media (max-width: 930px) {
+  #findings { grid-template-columns: 1fr; gap: 1.8rem; }
   .finding {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    column-gap: clamp(2rem, 5vw, 4rem);
+    column-gap: 2rem;
     align-items: start;
   }
   .finding-chart { grid-column: 1; grid-row: 2 / 5; padding-bottom: 0; }
   .finding-control { grid-column: 2; grid-row: 2; }
   .finding p { grid-column: 2; grid-row: 3; margin: .5rem 0; }
-  .finding h3 { grid-column: 1 / -1; }
+  .finding h3 { grid-column: 1 / -1; font-size: 1.85rem; }
 }
 @media (max-width: 800px) {
   .model-layout { display: block; }

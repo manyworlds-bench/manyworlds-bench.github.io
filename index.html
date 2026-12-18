@@ -40,8 +40,6 @@
           <a href="#top" aria-current="location">Atlas</a>
           <a href="#overview">Overview</a>
           <a href="#dataset">Data</a>
-          <a href="#generators">Generators</a>
-          <a href="#judge">Judge</a>
           <a href="#results">Results</a>
           <a href="#drift">Cultural drift</a>
         </nav>
@@ -130,8 +128,8 @@
           </div>
           <p>
             We hide the ending of a <a href="#dataset">real video</a> and ask
-            <a href="#generators">video generators</a> to recreate it from a description.
-            People who know the event <a href="#judge">judge the endings</a> and point out
+            <a href="#results">video generators</a> to recreate it from a description.
+            People who know the event judge the endings and point out
             details the models missed.
           </p>
         </section>
@@ -172,32 +170,9 @@
             </div>
           </div>
         </section>
-        <section class="wrap section chapter" id="generators">
-          <div class="scene" data-scene="02">
-            <div class="eyebrow">02: Generator</div>
-            <h2>A real first frame mostly helps cultural fit</h2>
-            <p class="lead">
-              We tell the model how the scene starts and what happens next. With Text + frame, the
-              model also starts from the last frame of the opening.
-            </p>
-          </div>
-          <div id="frameFinding" class="chapter-finding"></div>
-        </section>
-        <section class="wrap section chapter" id="judge">
-          <div class="scene" data-scene="03">
-            <div class="eyebrow">03: Judge</div>
-            <h2>AI judges cannot yet replace native raters</h2>
-            <p class="lead">
-              Native raters watch endings without knowing which are real. They score
-              cultural fit, how closely the action follows the prompt, continuity and physical
-              plausibility.
-            </p>
-          </div>
-          <div id="judgeFinding" class="chapter-finding"></div>
-        </section>
         <section class="wrap section chapter" id="results" aria-labelledby="resultsHeading">
-          <div class="scene" data-scene="04">
-            <div class="eyebrow">04: Results</div>
+          <div class="scene" data-scene="02">
+            <div class="eyebrow">02: Results</div>
             <h2 id="resultsHeading">Generators get the culture right more often than the event</h2>
             <p class="lead">The results below cover the full evaluation in 20 cultures.</p>
           </div>
@@ -208,8 +183,8 @@
           </div>
         </section>
         <section class="wrap section chapter" id="drift">
-          <div class="scene" data-scene="05">
-            <div class="eyebrow">05: Cultural drift</div>
+          <div class="scene" data-scene="03">
+            <div class="eyebrow">03: Cultural drift</div>
             <h2>Generators drift most often toward Chinese or Indian culture</h2>
             <p class="lead">
               Every prompt names the culture. In 684 written reasons, native raters say the video

@@ -1,7 +1,7 @@
 import { root } from './media.js'
 import { dialog, modal } from './ui.js'
 
-// The opening and the title bands of chapters 01 to 03 play the background reel: the real public clips
+// The opening and every chapter title band play the background reel: the real public clips
 // one after another, small and already blurred, so the page does no blur work of its own. The film
 // button at the top plays the one-minute release video at the size of the screen. Both appear
 // only where the recordings are served, and the reel never plays for readers who ask for less motion.
@@ -18,7 +18,7 @@ export function mountFilms() {
   button.hidden = false
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
   const top = document.querySelector('#top')
-  const places = [top, ...document.querySelectorAll(':is(#dataset, #generators, #judge) .scene')]
+  const places = [top, ...document.querySelectorAll('.scene')]
   // Each place starts at a different point of the reel, so no two show the same clip.
   places.forEach((place, i) => reel(place, i / places.length))
 }
