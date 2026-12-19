@@ -413,10 +413,10 @@
       "languages": "Hindi, English, Telugu",
       "script": "Devanagari, Latin, Telugu",
       "subcultures": 17,
-      "public": 177,
+      "public": 172,
       "dev": 100,
       "test": 64,
-      "clips": 341
+      "clips": 336
     },
     {
       "name": "Uzbek",
@@ -518,10 +518,10 @@
   "categories": [
     {
       "name": "Rituals, Ceremonies & Festivals",
-      "public": 1154,
+      "public": 1150,
       "dev": 360,
       "test": 649,
-      "clips": 2163
+      "clips": 2159
     },
     {
       "name": "Performing Arts & Music",
@@ -567,10 +567,10 @@
     },
     {
       "name": "Traditional Crafts & Skilled Making",
-      "public": 277,
+      "public": 276,
       "dev": 95,
       "test": 160,
-      "clips": 532
+      "clips": 531
     }
   ]
 }

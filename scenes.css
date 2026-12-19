@@ -83,7 +83,13 @@ main {
     linear-gradient(90deg, var(--mark) 1px, transparent 1px) 0 0 / 40px 100%;
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 20h18v2H3zM5 11h3v8H5zm5-6h3v14h-3zm5 9h3v5h-3z'/%3E%3C/svg%3E");
 }
-/* 03 Cultural drift: the wavy lines of a postmark. */
+/* 03 Physics and AI judges: the arcs of a thrown ball. */
+#physics .scene {
+  --tone: #007fbc;
+  --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='60'%3E%3Cpath d='M4 54Q40 -6 76 54Q112 14 148 54' fill='none' stroke='%23007fbc' stroke-opacity='.16' stroke-width='2'/%3E%3C/svg%3E") 0 50% / 160px 60px;
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='18' cy='6' r='3'/%3E%3Cpath d='M2 21c2-7 6-11 11-12l.4 2C9.3 12 6 15.2 4 21.6z'/%3E%3C/svg%3E");
+}
+/* 04 Cultural drift: the wavy lines of a postmark. */
 #drift .scene {
   --tone: #b31e7d;
   --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='36'%3E%3Cpath d='M0 9q15-8 30 0t30 0 30 0 30 0M0 27q15-8 30 0t30 0 30 0 30 0' fill='none' stroke='%23b31e7d' stroke-opacity='.16' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 120px 36px;

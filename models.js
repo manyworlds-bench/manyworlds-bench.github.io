@@ -2,7 +2,7 @@ import { modelLogos, modelMakers } from './model-logos/index.js'
 import { modelExamples, mountPreview } from './model-preview.js'
 import { escapeText } from './ui.js'
 
-export const dimensions = ['Cultural fit', 'Description match', 'Continuity', 'Physical plausibility']
+export const dimensions = ['Cultural fit', 'Description match', 'Continuity', 'Physical behavior']
 const filters = { all: 'All', open: 'Open weights', api: 'API' }
 const videoIcon = `<svg aria-hidden="true" class="model-camera" viewBox="0 0 20 18">
   <rect x="1.5" y="3.5" width="11" height="11" rx="2.5"/><path d="M12.5 7l6-3v10l-6-3z"/></svg>`
@@ -46,7 +46,7 @@ function breakdown(model) {
 
 function modelRow(model, hasVideo, judge) {
   const head = judge ? model.physics : [model.text[4], model.frame[4]]
-  const label = judge ? ['AI judge', 'human rater'] : ['text only', 'text plus frame']
+  const label = judge ? ['AI judge', 'native rater'] : ['text only', 'text plus frame']
   const amounts = head?.map(n => judge ? n + '%' : n.toFixed(2) + ' out of 5')
   const summary = head ? amounts.map((n, i) => label[i] + ' ' + n).join(', ') : 'Generation detector'
   return `<button type="button" class="model-row" data-model="${model.id}" aria-controls="modelDetail"
@@ -138,7 +138,7 @@ export async function mountExplorer(root, { generators, judges }) {
     filter.hidden = judge
     options.forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.filter === group))
     root.querySelector('.model-intro').textContent = judge
-      ? 'Each row shows the share of physically flawed clips that the AI judge and a human rater caught, on the same clips. A clip counts as flawed when the other raters gave it a mean score of 3 out of 5 or lower.'
+      ? 'Each row shows the share of physically flawed clips that the AI judge and a native rater caught, on the same clips. A clip counts as flawed when the other raters gave it a mean score of 3 out of 5 or lower.'
       : 'We compared 15 generators on the same 200 prompts from 20 cultures. Each score averages four criteria on a five-point scale.'
     const header = judge
       ? '<span>Judge</span><span>AI judge</span><span>Human</span>'

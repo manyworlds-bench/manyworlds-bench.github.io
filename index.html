@@ -5,8 +5,17 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta
       name="description"
-      content="ManyWorlds has 10,220 clips from 21 cultures. Video generators remake the hidden endings, and raters from each culture score them."
+      content="ManyWorlds has 10,215 clips from 21 cultures. Video generators remake the hidden endings, and raters from each culture score them."
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://manyworlds-bench.github.io/" />
+    <meta property="og:title" content="ManyWorlds: Generating and Judging Videos from Multiple Cultures and Environments" />
+    <meta property="og:description" content="ManyWorlds has 10,215 clips from 21 cultures. Video generators remake the hidden endings, and raters from each culture score them." />
+    <meta property="og:image" content="https://manyworlds-bench.github.io/share.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ManyWorlds: Generating and Judging Videos from Multiple Cultures and Environments" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#fbf5e6" />
     <meta name="local-examples" content="/examples/">
     <link rel="icon" type="image/svg+xml" href="manyworlds.svg" />
@@ -48,6 +57,7 @@
           <a href="#overview">Overview</a>
           <a href="#dataset">Data</a>
           <a href="#results">Results</a>
+          <a href="#physics">Physics</a>
           <a href="#drift">Cultural drift</a>
         </nav>
         <a class="citeLink button" href="#cite">Cite</a>
@@ -141,8 +151,8 @@
           <p>
             We hide the ending of a <a href="#dataset">real video</a> and ask
             <a href="#results">video generators</a> to recreate it from a description.
-            People who know the event judge the endings and point out
-            details the models missed.
+            Native raters from each culture score every ending on Cultural fit, Description match,
+            Continuity and Physical behavior.
           </p>
         </section>
         <section id="dataset" aria-labelledby="dataHeading">
@@ -150,7 +160,7 @@
             <dl class="wrap">
               <div>
                 <dt>Video clips</dt>
-                <dd>10,220</dd>
+                <dd>10,215</dd>
               </div>
               <div>
                 <dt>Cultures</dt>
@@ -161,7 +171,7 @@
                 <dd>30</dd>
               </div>
               <div>
-                <dt>Human raters</dt>
+                <dt>Native raters</dt>
                 <dd>694</dd>
               </div>
             </dl>
@@ -171,8 +181,8 @@
               <div class="eyebrow">01: Data</div>
               <h2 id="dataHeading">Built with each culture</h2>
               <p class="lead">
-                People from each culture choose events, find footage and describe the action in their
-                own language.
+                Curators and annotators from each culture choose events, find footage and describe it in
+                their own language.
               </p>
             </div>
             <div id="pipeline"></div>
@@ -194,9 +204,24 @@
             <div id="explorer"></div>
           </div>
         </section>
-        <section class="wrap section chapter" id="drift">
+        <section class="wrap section chapter" id="physics" aria-labelledby="physicsHeading">
           <div class="scene" data-scene="03">
-            <div class="eyebrow">03: Cultural drift</div>
+            <div class="eyebrow">03: Physics and AI judges</div>
+            <h2 id="physicsHeading">Generators break physics, and AI judges miss it</h2>
+            <p class="lead">
+              Native raters also score how things move. No generator moves like the real footage, and
+              no AI judge finds the broken videos as well as one rater does. Gemini ranks the
+              generators in the same order as the raters, but misses most videos with a physics problem.
+              A linear probe on the judges' hidden states finds broken videos better than their written
+              scores.
+            </p>
+          </div>
+          <div id="physicsFindings"></div>
+          <div class="model-preview" id="physicsExample"></div>
+        </section>
+        <section class="wrap section chapter" id="drift">
+          <div class="scene" data-scene="04">
+            <div class="eyebrow">04: Cultural drift</div>
             <h2>Generators drift most often toward Chinese or Indian culture</h2>
             <p class="lead">
               Every prompt names the culture. In 684 written reasons, native raters say the video

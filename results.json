@@ -537,5 +537,75 @@
     "all": 16.7,
     "sports": 29.0,
     "real": 8.5
+  },
+  "physics": {
+    "real": 4.88,
+    "open": 3.03,
+    "api": 4.24
+  },
+  "probes": {
+    "judges": [
+      {
+        "id": "qwen3-vl-8b",
+        "name": "Qwen3-VL-8B",
+        "probe": 0.711,
+        "written": 0.546
+      },
+      {
+        "id": "qwen3-5-27b",
+        "name": "Qwen3.5-27B",
+        "probe": 0.724,
+        "written": 0.544
+      },
+      {
+        "id": "hpsv3",
+        "name": "HPSv3",
+        "probe": 0.725,
+        "written": 0.584
+      },
+      {
+        "id": "unifiedreward-2-0",
+        "name": "UnifiedReward 2.0",
+        "probe": 0.721,
+        "written": 0.625
+      },
+      {
+        "id": "videoscore2",
+        "name": "VideoScore2",
+        "probe": 0.72,
+        "written": 0.574
+      },
+      {
+        "id": "videoalign",
+        "name": "VideoAlign",
+        "probe": 0.706,
+        "written": 0.577
+      },
+      {
+        "id": "phyjudge-9b",
+        "name": "PhyJudge-9B",
+        "probe": 0.748,
+        "written": 0.675
+      },
+      {
+        "id": "videophy-2",
+        "name": "VideoPhy-2",
+        "probe": 0.699,
+        "written": 0.591
+      },
+      {
+        "id": "videocon-physics",
+        "name": "VideoCon-Physics",
+        "probe": 0.688,
+        "written": 0.578
+      },
+      {
+        "id": "deeptracereward",
+        "name": "DeeptraceReward",
+        "probe": 0.723,
+        "written": 0.489
+      }
+    ],
+    "gemini": 0.642
   }
 }

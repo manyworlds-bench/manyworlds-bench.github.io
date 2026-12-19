@@ -13,7 +13,7 @@ const illustratedSteps = [
   ],
   [
     'Describe both parts',
-    'The annotator writes two descriptions in their own language. The model gets the words, while the real ending stays hidden.',
+    'The annotator writes two descriptions in their own language. The generator gets the descriptions, while the real ending stays hidden.',
   ],
 ]
 
@@ -28,7 +28,7 @@ const recordingSteps = [
   ],
   [
     'Describe both parts',
-    'The annotator describes each half in their own language. The model gets both descriptions but never sees the real ending.',
+    'The annotator describes each half in their own language. The generator gets both descriptions but never sees the real ending.',
   ],
 ]
 

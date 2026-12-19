@@ -41,7 +41,7 @@ function describeClip(target, clip) {
   }
   const scores = [
     ['Cultural fit', clip.fit], ['Description match', clip.match],
-    ['Continuity', clip.continuity], ['Physical plausibility', clip.physical],
+    ['Continuity', clip.continuity], ['Physical behavior', clip.physical],
   ]
   const [label, score] = scores.reduce((low, row) => row[1] < low[1] ? row : low)
   notes.innerHTML = `<details>

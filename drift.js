@@ -1,6 +1,6 @@
 import films from './films.js'
 
-// Section 5.1 and fig_drift_examples.pdf, in the figure's order. `seen` is the pile of the drift map
+// Section 5.1 and fig_drift_examples.pdf, in the figure's order, without its Uzbek example (left out of the site on 19 Dec 2026). `seen` is the pile of the drift map
 // that the example's reason counts in. Frames come from the same figure.
 export const swaps = [
   {
@@ -32,11 +32,6 @@ export const swaps = [
     id: 'nigerian-indian', asked: 'Nigerian', seen: 'Indian',
     model: 'Helios', setting: 'D',
     quote: 'The ladies outfit is from a different culture - Indian',
-  },
-  {
-    id: 'uzbek-christian', asked: 'Uzbek', seen: 'others',
-    model: 'Helios', setting: 'D', language: 'Uzbek',
-    quote: 'There is no turban, and the clothes belong to the Christian religion.',
   },
   {
     id: 'chinese-japanese', asked: 'Chinese', seen: 'Japanese',
@@ -263,7 +258,7 @@ export async function mountDrift(container) {
   const [real, generated] = example.querySelectorAll('img')
   const model = example.querySelectorAll('figcaption')[1]
   const quote = example.querySelector('blockquote'), language = example.querySelector('.dr-language')
-  // With reduced motion the map starts at the end.
+  // The map opens with every dot landed, under the paper's arrows. With reduced motion it stays so.
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
   // Comets carry the dots one at a time, in an order spread over the cultures. A culture asked for
   // empties from its edge and a pile fills from its centre, so each dot's two places follow from that order.
@@ -277,7 +272,7 @@ export async function mountDrift(container) {
     homeSlot[i] = count('asked', a) - 1 - leftFrom[a]
     endSlot[i] = cameTo[seen]
   })
-  const landed = new Set(still ? reasons.keys() : [])
+  const landed = new Set(reasons.keys())
   let launched = landed.size, t = landed.size / reasons.length, picked = null, nth = 0, said = '', drawing
   const hint = document.createElement('p')
   hint.className = 'dr-hint'
@@ -418,7 +413,12 @@ export async function mountDrift(container) {
     })
     placeLabels(starts, [], W, H, [...placed, ...routeCounts, key.getBBox()])
     svg.onclick = (event) => {
-      if (picked && !event.target.closest('.dr-pile')) pick(picked)
+      if (event.target.closest('.dr-pile')) return
+      if (picked) pick(picked)
+      else if (landed.size < reasons.length) {
+        finish()
+        update()
+      }
     }
 
     drawing = {
@@ -543,12 +543,26 @@ export async function mountDrift(container) {
     language.textContent = e.language ? `Translated from ${e.language}` : 'Written in English'
   }
 
+  // Lands every dot still waiting or in the air.
+  function finish() {
+    drawing.quiet()
+    launched = reasons.length
+    for (const i of leave) landed.add(i)
+  }
+
+  // A few seconds after the map comes into view, the dots go home and the comets carry them again,
+  // unless a pile has been chosen by then.
+  function replay() {
+    if (picked) return
+    drawing.quiet()
+    landed.clear()
+    launched = 0
+    update()
+  }
+
   // Choosing a pile lands every dot still waiting, so the pile is complete.
   function pick(seen) {
-    if (launched < reasons.length) {
-      launched = reasons.length
-      for (const i of leave) landed.add(i)
-    }
+    finish()
     picked = picked === seen ? null : seen
     nth = 0
     drawing.restyle()
@@ -564,8 +578,9 @@ export async function mountDrift(container) {
   }
 
   // The comets fly once the map has come into view, while it is on screen, and never for readers who ask
-  // for less motion. They rest while the pointer or the keyboard is on the map, and the hint in the corner says so.
-  const invite = matchMedia('(hover: hover)').matches ? 'Point at the map to pause' : 'Touch the map to pause'
+  // for less motion. They rest while the pointer or the keyboard is on the map, and a click lands every dot.
+  // The hint in the corner says so.
+  const invite = matchMedia('(hover: hover)').matches ? 'Point to pause, click to skip' : 'Tap the map to skip'
   let started = false, shown = false, ambient = 0, holding = false
   function wake() {
     const run = !still && started && shown && !document.hidden
@@ -601,6 +616,7 @@ export async function mountDrift(container) {
     if (!entry.isIntersecting) return
     begin.disconnect()
     started = true
+    setTimeout(replay, 3000)
     wake()
   }, { threshold: 0.5 })
   next.onclick = () => {
