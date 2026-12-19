@@ -916,11 +916,9 @@ sup .coreMark {
   mask: var(--logo) center / contain no-repeat;
 }
 #paperLink {
+  --logo: url(arxiv.svg);
   background: #b31b1b;
   color: #fff;
-}
-#paperLink::before {
-  content: none;
 }
 #codeLink {
   --logo: url(github.svg);
