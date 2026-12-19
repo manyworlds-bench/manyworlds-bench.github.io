@@ -1,12 +1,20 @@
 import { $, fmt } from './ui.js'
-import { previewURL, posterURL } from './media.js'
+import { globeURL, previewURL, posterURL } from './media.js'
+import { releaseVideo, watchPlayback } from './playback.js'
 import { previewDestination, previewTour } from './tour.js'
 
 // Keep one muted, paired movie on the globe and stage only the next one.
 export function createPreview(films, clips, previews) {
   const route = previewTour(films, clips, previews)
   const card = $('#preview')
-  let active, bounds
+  const compact = new Set(previews.filter(p => p.globe).map(p => p.id))
+  let active, queued, bounds, observer
+  let requested = false, visible = false
+  function dispose(stop) {
+    if (!stop?.video) return
+    stop.video.onerror = null
+    releaseVideo(stop.video)
+  }
   function prepare(stop = route.next().value) {
     if (!stop) return
     const video = document.createElement('video')
@@ -14,25 +22,44 @@ export function createPreview(films, clips, previews) {
     video.playsInline = true
     video.preload = 'auto'
     video.poster = posterURL(stop.clip)
-    video.src = previewURL(stop.clip)
+    let small = compact.has(stop.clip.id)
     video.onerror = () => {
-      video.removeAttribute('src')
-      video.onerror = null
-      video.load()
+      if (!small) return dispose({ video })
+      // Caches and mirrors may still have an older set of media.
+      compact.delete(stop.clip.id)
+      small = false
+      video.src = previewURL(stop.clip)
+      if (active?.video === video) sync()
     }
+    video.src = small ? globeURL(stop.clip) : previewURL(stop.clip)
     return { ...stop, video }
   }
-  let queued
+  function sync() {
+    const video = active?.video
+    if (!video?.hasAttribute('src')) return
+    if (!requested || !visible) return video.pause()
+    video.play().catch(() => {}) // The poster remains visible if autoplay is blocked.
+    if (!video.loop) queued ??= prepare()
+  }
   function play() {
-    if (active?.video?.hasAttribute('src')) active.video.play().catch(() => {}) // Poster remains visible if autoplay is blocked.
+    requested = true
+    sync()
   }
   function pause() {
+    requested = false
     active?.video?.pause()
   }
-  function hide() {
-    pause()
-    card.hidden = true
+  function clearActive() {
+    observer?.abort()
+    visible = false
+    dispose(active)
     bounds = active = null
+  }
+  function hide() {
+    clearActive()
+    dispose(queued)
+    queued = null
+    card.hidden = true
     card.querySelector('.sample').replaceChildren()
   }
   function layout(w, h) {
@@ -52,7 +79,7 @@ export function createPreview(films, clips, previews) {
     bounds = { x, y, width, height: card.offsetHeight }
   }
   function display(stop, w, h) {
-    pause()
+    clearActive()
     active = stop
     const { film, clip, video } = stop
     card.hidden = false
@@ -70,7 +97,17 @@ export function createPreview(films, clips, previews) {
     card.querySelector('.sample').replaceChildren(...(video ? [video] : []))
     card.setAttribute('aria-label', event.innerText)
     layout(w, h)
-    play()
+    if (video) {
+      requested = true
+      observer = new AbortController()
+      watchPlayback(video, {
+        signal: observer.signal,
+        onChange(inView) {
+          visible = inView
+          sync()
+        },
+      })
+    }
     return film
   }
   function select(film, side, w, h) {
@@ -93,8 +130,8 @@ export function createPreview(films, clips, previews) {
   function show(w, h) {
     const stop = queued || prepare()
     if (!stop) return
+    queued = null
     display(stop, w, h)
-    queued = prepare()
     return stop.film
   }
   return {

@@ -1,4 +1,5 @@
-import { globeReady, localData, posterURL, previewURL } from './media.js'
+import { localData, posterURL, previewURL } from './media.js'
+import { releaseVideo, watchPlayback } from './playback.js'
 
 export async function modelExamples() {
   const clips = await localData('models.json', [])
@@ -51,7 +52,7 @@ function describeClip(target, clip) {
 }
 
 // Each excerpt already contains both endings, so the two views cannot drift apart.
-function playPair(target, clip) {
+function playPair(target, clip, selectedByUser) {
   target.innerHTML = `<div class="model-film">
       <div class="model-captions"><span>Real</span><span>Generated</span></div>
       <video muted playsinline preload="metadata" loop></video>
@@ -81,6 +82,7 @@ function playPair(target, clip) {
   let playing = !reduced.matches
   let visible = false
   let animation
+  let pendingSeek
   function updateTime() {
     if (!video.duration) return
     const progress = video.currentTime / video.duration
@@ -93,7 +95,7 @@ function playPair(target, clip) {
     if (!video.paused) animation = requestAnimationFrame(tick)
   }
   function sync() {
-    if (playing && visible && !document.hidden) {
+    if (playing && visible) {
       video.play().catch(error => {
         if (signal.aborted || error.name === 'AbortError') return
         playing = false
@@ -108,10 +110,15 @@ function playPair(target, clip) {
     sync()
   }
   seek.oninput = () => {
-    if (!video.duration) return
     playing = false
-    video.currentTime = video.duration * Number(seek.value) / 1000
     sync()
+    const progress = Number(seek.value) / 1000
+    if (!video.duration) {
+      pendingSeek = progress
+      seek.style.setProperty('--progress', progress * 100 + '%')
+      return
+    }
+    video.currentTime = video.duration * progress
     updateTime()
   }
   enlarge.hidden = !document.fullscreenEnabled && !video.webkitEnterFullscreen
@@ -120,27 +127,23 @@ function playPair(target, clip) {
     else if (document.fullscreenEnabled) film.requestFullscreen().catch(() => {})
     else video.webkitEnterFullscreen()
   }
-  document.addEventListener('visibilitychange', sync, { signal })
   reduced.addEventListener('change', () => {
     if (reduced.matches) {
       playing = false
       sync()
     }
   }, { signal })
-  const observer = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting && entry.intersectionRatio >= 0.3
-    sync()
-  }, { threshold: 0.3 })
   function stop() {
     controls.abort()
-    observer.disconnect()
     cancelAnimationFrame(animation)
     video.onerror = video.onpause = video.onplay = video.onloadedmetadata = null
-    video.pause()
-    video.removeAttribute('src')
-    video.load()
+    releaseVideo(video)
   }
-  video.onloadedmetadata = updateTime
+  video.onloadedmetadata = () => {
+    if (pendingSeek != null) video.currentTime = video.duration * pendingSeek
+    pendingSeek = null
+    updateTime()
+  }
   video.onpause = () => {
     cancelAnimationFrame(animation)
     if (video.paused && visible && !document.hidden) {
@@ -153,16 +156,25 @@ function playPair(target, clip) {
     stop()
     target.innerHTML = waiting
   }
-  globeReady.then(() => {
-    if (signal.aborted) return
+  function prepare() {
     video.poster = clip.poster
     video.src = clip.src
-    observer.observe(video)
+  }
+  // A click can request the file immediately. Playback still waits for visibility.
+  if (selectedByUser) prepare()
+  watchPlayback(video, {
+    signal,
+    threshold: 0.3,
+    prepare: selectedByUser ? null : prepare,
+    onChange(shown) {
+      visible = shown
+      sync()
+    },
   })
   return stop
 }
 
-export function mountPreview(root, clips) {
+export function mountPreview(root, clips, selectedByUser = false) {
   if (!clips.length) {
     root.innerHTML = waiting
     return
@@ -181,7 +193,7 @@ export function mountPreview(root, clips) {
   const buttons = root.querySelectorAll('button')
   let stop
   let index = 0
-  function select(i) {
+  function select(i, requested = true) {
     stop?.()
     index = (i + clips.length) % clips.length
     const clip = clips[index]
@@ -192,9 +204,9 @@ export function mountPreview(root, clips) {
     if (paired) buttons.forEach((btn, j) => btn.setAttribute('aria-pressed', j === index))
     else if (buttons.length) root.querySelector('.clip-picker span').textContent =
       (index + 1) + ' / ' + clips.length
-    stop = playPair(root.querySelector('.clip-player'), clip)
+    stop = playPair(root.querySelector('.clip-player'), clip, requested)
   }
   buttons.forEach((btn, i) => btn.onclick = () => select(paired ? i : index + (i ? 1 : -1)))
-  select(0)
+  select(0, selectedByUser)
   return () => stop?.()
 }

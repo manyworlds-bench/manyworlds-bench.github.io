@@ -241,6 +241,9 @@ export async function mountDrift(container) {
   if (!response.ok) throw new Error('Drift map land could not load')
   const land = await response.json()
   await Promise.all(['13px Plex', '600 13px Plex'].map((font) => document.fonts.load(font)))
+  // Keep the reserved height while build() measures the empty map. Otherwise
+  // the browser can clamp a reader's scroll position above the citation.
+  container.style.minHeight = container.offsetHeight + 'px'
   container.innerHTML = `
     <div class="dr-map" role="group" aria-label="${summary}"></div>
     <ul class="dr-key" aria-hidden="true">${regions.map(([name, color]) =>
@@ -610,6 +613,7 @@ export async function mountDrift(container) {
 
   build()
   update()
+  container.style.minHeight = ''
   let width = plot.clientWidth
   new ResizeObserver(() => {
     if (plot.clientWidth === width) return

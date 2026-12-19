@@ -1,8 +1,8 @@
-import { destinations } from './authors.js'
+import { authorList } from './authors.js'
 import { $, modal, science } from './ui.js'
 import { drawCoverage } from './coverage.js'
 import { loadRecordings, showPaperLink, showResourceLinks } from './release.js'
-import { globeReady, reviewStories } from './media.js'
+import { reviewStories } from './media.js'
 import { mountFilms } from './film.js'
 
 showPaperLink()
@@ -32,44 +32,42 @@ document.addEventListener('keydown', (e) => {
 })
 const anchors = [...document.querySelectorAll('nav a, .citeLink')]
 const sections = anchors.map((a) => $(a.hash))
+let activeAnchor = anchors[0]
 function updateNav() {
   const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 3
   const current = end
     ? anchors.length - 1
     : sections.findLastIndex((s) => s.getBoundingClientRect().top < innerHeight * 0.3)
-  anchors.forEach((a, i) => {
-    if (i === current) a.setAttribute('aria-current', 'location')
-    else a.removeAttribute('aria-current')
-  })
+  const next = anchors[current]
+  if (next === activeAnchor) return
+  activeAnchor?.removeAttribute('aria-current')
+  next?.setAttribute('aria-current', 'location')
+  activeAnchor = next
 }
 addEventListener('scroll', updateNav, { passive: true })
 addEventListener('resize', updateNav)
 
 const data = await science
 $('#fullTitle').setAttribute('aria-label', data.title)
-function linkedName(name) {
-  const destination = destinations[name]
-  if (!destination) return name
-  const [url, label = 'Homepage'] = destination
-  return `<a href="${url}" title="${label}" aria-label="${name} · ${label}" target="_blank" rel="noopener noreferrer">${name}</a>`
-}
-const spans = data.authors.map(
-  (a) =>
-    `<span class="${a.core ? 'core' : ''}">${linkedName(a.name)}<sup>${a.affiliations.join(',')}${a.core ? '<img class="coreMark" src="manyworlds.svg" alt="Core author">' : ''}</sup></span>`,
-)
-const names = spans.join(' ')
-// Phones list only the core authors until the reader asks for the rest. The button sits where the rest begin.
-const firstOther = data.authors.findIndex((a) => !a.core)
-spans.splice(
-  firstOther,
-  0,
-  `<span class="more"><button class="under">+${data.authors.filter((a) => !a.core).length} other authors</button></span>`,
-)
-$('#authors').innerHTML = spans.join(' ')
+const { names, inline } = authorList(data.authors)
+// Published pages include the names in the first paint, before science.json arrives.
+if (!$('#authors').childElementCount) $('#authors').innerHTML = inline
 $('#authors .more button').onclick = () => {
   $('#authors').classList.add('all')
   $('#authors .more').remove()
 }
+// The last chart has hundreds of SVG nodes. Reserve its space and build it
+// as the reader approaches. Direct links to the footer need its final height.
+let driftReady, approach
+function loadDrift() {
+  approach?.disconnect()
+  driftReady ??= import('./drift.js').then(({ mountDrift }) => mountDrift($('#driftExplorer'))).catch((error) => {
+    console.error('Drift map unavailable', error)
+    $('#driftExplorer').textContent = 'The map could not load. Refresh the page to try again.'
+  })
+  return driftReady
+}
+
 // Links within the page glide to their section and leave the address as it is, without a #section.
 document.addEventListener('click', (e) => {
   const link = e.target.closest('a[href^="#"]')
@@ -77,12 +75,23 @@ document.addEventListener('click', (e) => {
   const target = document.getElementById(link.hash.slice(1))
   if (!target) return
   e.preventDefault()
+  // Start loading the adjacent chart without delaying a jump to the citation.
+  if (target.id === 'drift') loadDrift()
   const behavior = matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'
   if (target.id === 'top') scrollTo({ top: 0, behavior })
   else target.scrollIntoView({ behavior })
   // Keyboard users continue from the section, as they would after a normal jump.
   if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1')
   target.focus({ preventScroll: true })
+  if (target.id === 'cite') {
+    // The final legend can change the position of the footer. Only realign
+    // if this jump still owns focus and no one scrolled away while it loaded.
+    const initialY = scrollY
+    loadDrift().then(() => {
+      if (document.activeElement !== target || scrollY < initialY - 1) return
+      if ($('#copy').getBoundingClientRect().bottom > innerHeight) target.scrollIntoView({ behavior })
+    })
+  }
   if (location.hash) history.pushState(null, '', location.pathname + location.search)
 })
 $('#affiliations').onclick = () =>
@@ -121,18 +130,20 @@ async function renderStories(recordings) {
   const { mountPipeline } = await chapters
   mountPipeline(pipeline, recordings?.data)
 }
-const recordings = globeReady.then(() => reviewStories)
+const recordings = Promise.resolve(reviewStories)
   .then((review) => loadRecordings(review, () => renderStories()))
+approach = new IntersectionObserver(entries => {
+  if (entries.some(entry => entry.isIntersecting)) loadDrift()
+}, { rootMargin: '850px 0px' })
+if (!driftReady) approach.observe($('#drift'))
+
 const [followModelLink] = await Promise.all([
   import('./benchmark.js').then(({ mountResults }) => mountResults()).catch((error) => {
     console.error('Benchmark results unavailable', error)
     $('#findings').textContent = 'The results could not load. Refresh the page to try again.'
     $('#models').hidden = true
   }),
-  import('./drift.js').then(({ mountDrift }) => mountDrift($('#driftExplorer'))).catch((error) => {
-    console.error('Drift map unavailable', error)
-    $('#driftExplorer').textContent = 'The map could not load. Refresh the page to try again.'
-  }),
+  initialHash === '#drift' || initialHash === '#cite' ? loadDrift() : undefined,
   recordings.then(renderStories),
 ])
 

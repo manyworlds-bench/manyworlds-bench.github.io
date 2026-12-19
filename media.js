@@ -21,6 +21,7 @@ export const globeReady = new Promise((resolve) => {
 })
 
 export const previewURL = (clip) => root + encodeURIComponent(clip.id) + '-preview.mp4'
+export const globeURL = (clip) => root + encodeURIComponent(clip.id) + '-globe.mp4'
 export const posterURL = (clip) => url(clip, 'webp')
 export const previewsReady = localData('previews.json', [])
 export let clips = []

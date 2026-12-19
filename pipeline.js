@@ -1,3 +1,5 @@
+import { releaseVideo, watchPlayback } from './playback.js'
+
 // This hand-drawn example is independent of the team's reference footage.
 // The timeline scrubs the explanation, not a particular recording.
 const illustratedSteps = [
@@ -145,7 +147,7 @@ export function mountPipeline(container, recording) {
   const video = recording?.video
   const stages = video ? recordingSteps : illustratedSteps
   const stepTime = 5200
-  const duration = video ? Math.round(video.duration * 1000) : stepTime * stages.length
+  const duration = video ? Math.round(recording.seconds * 1000) : stepTime * stages.length
   const cut = video ? recording.split * 1000 : null
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
   const controller = new AbortController()
@@ -198,7 +200,8 @@ export function mountPipeline(container, recording) {
     animation = 0,
     active = -1,
     lastSecond = -1
-  let visible = false,
+  let ready = !video,
+    visible = false,
     playing = !reduce.matches
 
   if (video) {
@@ -240,7 +243,6 @@ export function mountPipeline(container, recording) {
       },
       { signal },
     )
-    // The shared affiliations dialog also pauses media.
     video.addEventListener(
       'pause',
       () => {
@@ -308,7 +310,7 @@ export function mountPipeline(container, recording) {
   function sync() {
     cancelAnimationFrame(animation)
     previous = 0
-    if (playing && visible && !document.hidden) {
+    if (ready && playing && visible) {
       if (video?.paused) {
         video.play().catch((error) => {
           if (signal.aborted || error.name === 'AbortError') return
@@ -326,7 +328,7 @@ export function mountPipeline(container, recording) {
   function seek(t) {
     elapsed = t
     playing = false
-    if (video) video.currentTime = t / 1000
+    if (video && ready) video.currentTime = t / 1000
     paint()
     sync()
   }
@@ -349,21 +351,27 @@ export function mountPipeline(container, recording) {
     },
     { signal },
   )
-  document.addEventListener('visibilitychange', sync, { signal })
-  const observer = new IntersectionObserver(
-    ([entry]) => {
-      if (signal.aborted) return
-      visible = entry.isIntersecting && entry.intersectionRatio >= 0.25
+  function prepare() {
+    recording.prepare(signal, () => {
+      ready = true
+      // A viewer may have selected the five-second cut while metadata loaded.
+      if (elapsed) video.currentTime = elapsed / 1000
+      sync()
+    })
+  }
+  watchPlayback(video || container.querySelector('.pl-stage'), {
+    signal,
+    threshold: 0.25,
+    prepare: video ? prepare : undefined,
+    onChange(shown) {
+      visible = shown
       sync()
     },
-    { threshold: 0.25 },
-  )
-  observer.observe(player)
+  })
   unmount.set(container, () => {
     controller.abort()
-    observer.disconnect()
     cancelAnimationFrame(animation)
-    video?.pause()
+    if (video) releaseVideo(video)
   })
   paint()
   sync()

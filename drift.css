@@ -6,6 +6,18 @@
   max-width: 1040px;
   color: var(--ink);
 }
+/* Reserve the map's projection and legend while it is still below the viewport. */
+#driftExplorer:empty {
+  aspect-ratio: 270 / 125;
+  box-sizing: content-box;
+  padding-bottom: 7rem;
+}
+@media (max-width: 519px) {
+  #driftExplorer:empty {
+    aspect-ratio: 270 / 169;
+    padding-bottom: 10rem;
+  }
+}
 #driftExplorer .dr-map svg {
   display: block;
   overflow: visible;
