@@ -43,3 +43,27 @@ export const destinations = {
     'LinkedIn profile',
   ],
 }
+
+function linkedName(name) {
+  const destination = destinations[name]
+  if (!destination) return name
+  const [url, label = 'Homepage'] = destination
+  return `<a href="${url}" title="${label}" aria-label="${name} · ${label}" target="_blank" rel="noopener noreferrer">${name}</a>`
+}
+
+// Shared by the static Pages build and the standalone preview.
+export function authorList(authors) {
+  const spans = authors.map(
+    (a) =>
+      `<span class="${a.core ? 'core' : ''}">${linkedName(a.name)}<sup>${a.affiliations.join(',')}${a.core ? '<img class="coreMark" src="manyworlds.svg" alt="Core author">' : ''}</sup></span>`,
+  )
+  const names = spans.join(' ')
+  // Phones list only the core authors until the reader asks for the rest. The button sits where the rest begin.
+  const firstOther = authors.findIndex((a) => !a.core)
+  spans.splice(
+    firstOther,
+    0,
+    `<span class="more"><button class="under">+${authors.filter((a) => !a.core).length} other authors</button></span>`,
+  )
+  return { names, inline: spans.join(' ') }
+}

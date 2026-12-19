@@ -105,7 +105,7 @@ export async function mountExplorer(root, { generators, judges }) {
     else parent.insertBefore(detail, next)
   }
 
-  function display(model) {
+  function display(model, selectedByUser = false) {
     stopPreview?.()
     stopPreview = null
     current = model
@@ -126,7 +126,7 @@ export async function mountExplorer(root, { generators, judges }) {
       ${model.text ? '<div class="model-preview"></div>' : ''}
       <div class="model-breakdown">${breakdown(model)}</div>`
     // AI judges score videos but have none of their own, so their panel has no preview box.
-    if (model.text) stopPreview = mountPreview(detail.querySelector('.model-preview'), clipsFor(model))
+    if (model.text) stopPreview = mountPreview(detail.querySelector('.model-preview'), clipsFor(model), selectedByUser)
   }
 
   function show(group, id) {
@@ -158,7 +158,7 @@ export async function mountExplorer(root, { generators, judges }) {
       button.onclick = () => {
         const model = models[i]
         const collapse = narrow.matches && current === model
-        display(collapse ? null : model)
+        display(collapse ? null : model, true)
         if (!collapse && narrow.matches) button.scrollIntoView({ block: 'start' })
         // Near the last rows the sticky panel can slide behind the navigation.
         const film = detail.querySelector('.model-film')

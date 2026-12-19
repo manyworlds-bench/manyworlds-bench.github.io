@@ -8,11 +8,6 @@ import { createPreview } from './preview.js'
 const world = $('#world'),
   labels = $('#labels'),
   rad = Math.PI / 180
-const { cultures } = await science
-for (const film of films) {
-  const culture = cultures.find((c) => c.name === film.culture)
-  film.count = culture.clips
-}
 let scene = new T.Scene(),
   cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 10),
   earth = new T.Group()
@@ -27,11 +22,21 @@ let load = async (url) => {
   await im.decode()
   return im
 }
-let [map, height, names] = await Promise.all([
-  load('earth.webp'),
-  load('height.webp'),
+// Choose once. Docking the globe or rotating a phone shouldn't fetch a second set.
+const compact = matchMedia('(max-width: 850px)').matches
+function texture(name) {
+  const original = () => load(name + '.webp')
+  return compact ? load(name + '-small.webp').catch(original) : original()
+}
+const [map, height, names, { cultures }] = await Promise.all([
+  texture('earth'),
+  texture('height'),
   fetch('names.json').then((r) => r.json()),
+  science,
 ])
+for (const film of films) {
+  film.count = cultures.find((c) => c.name === film.culture).clips
+}
 // Decode textures during the introduction, then initialize WebGL at the closed frame.
 await $('#shutter')?.apertureClosed
 let renderer
@@ -55,10 +60,10 @@ function pixels(im) {
 }
 // The maps go to the GPU from canvas copies. Uploading an image itself makes Chrome decode it
 // again on the main thread, which froze the page for about 100 ms.
-let tex = new T.Texture(drawn(map))
+const tex = new T.Texture(renderer ? drawn(map) : map)
 tex.colorSpace = T.SRGBColorSpace
 tex.needsUpdate = true
-let bump = new T.Texture(drawn(height))
+const bump = new T.Texture(renderer ? drawn(height) : height)
 bump.needsUpdate = true
 let sphere = new T.Mesh(
   new T.SphereGeometry(1, 192, 128),
@@ -136,7 +141,7 @@ let w,
   timer,
   featured,
   floating = false,
-  drift = 0,
+  explicitlyPaused = false,
   miniStep = 0
 let approaching,
   progress = 0
@@ -147,42 +152,59 @@ let playing = !reduceMotion.matches,
   step = 0,
   ended = false
 
-// Measure only after a resize or font swap. Avoid layout reads in the animation loop.
-function resize() {
-  w = world.clientWidth
-  h = world.clientHeight
-  if (!w || !h) return
+// The resize observer can fire again after docking or a font swap. Updating the
+// drawing buffer even to the same size clears the canvas and reallocates GPU storage.
+let pixelRatio, labelViewport, softwareFrame, softwareDepth
+const point = new T.Vector3()
+const spots = films.map((f, index) => ({ f, index }))
+function resize(remeasure = false) {
+  const width = world.clientWidth, height = world.clientHeight
+  const ratio = renderer ? Math.min(devicePixelRatio, floating ? 2 : 1.6) : 1
+  if (!width || !height) return
+  const changed = width !== w || height !== h || ratio !== pixelRatio
+  if (!changed && !remeasure) return
+  w = width
+  h = height
+  pixelRatio = ratio
+  // Label fonts depend on viewport width, not the dock's dimensions.
+  if (remeasure) labelViewport = undefined
   if (!floating) {
     preview.layout(w, h)
-    for (const { tag } of films) tag.style.display = 'flex'
-    for (const f of films) f.width = f.tag.offsetWidth
+    if (labelViewport !== innerWidth) {
+      labelViewport = innerWidth
+      for (const { tag } of films) tag.style.display = 'flex'
+      for (const f of films) f.width = f.tag.offsetWidth
+    }
   }
-  if (renderer) {
-    renderer.setPixelRatio(Math.min(devicePixelRatio, floating ? 2 : 1.6))
-    renderer.setSize(w, h)
-  } else {
-    canvas.width = w
-    canvas.height = h
+  if (changed) {
+    if (renderer) renderer.setDrawingBufferSize(w, h, pixelRatio)
+    else {
+      canvas.width = w
+      canvas.height = h
+      softwareFrame = canvas.getContext('2d').createImageData(w, h)
+      softwareDepth = new Float32Array(w * h)
+    }
   }
   render()
 }
 function render() {
   r = floating ? Math.min(w, h) * 0.47 : Math.min(w * 0.444, h * 0.449) * zoom
-  world.style.setProperty('--radius', r + 'px')
+  if (!floating) world.style.setProperty('--radius', r + 'px')
   cam.right = w / (2 * r)
   cam.left = -cam.right
   cam.top = h / (2 * r)
   cam.bottom = -cam.top
   cam.updateProjectionMatrix()
-  earth.rotation.set(lat * rad, -(lon + (floating ? drift : 0)) * rad, 0, 'XYZ')
+  earth.rotation.set(lat * rad, -lon * rad, 0, 'XYZ')
   for (const m of models) {
     // At thumbnail size the continents read better without the landmarks.
     if (floating) {
       m.visible = false
       continue
     }
-    const v = m.position.clone().applyQuaternion(earth.quaternion)
+    const v = point.copy(m.position).applyQuaternion(earth.quaternion)
     m.visible = v.z > -0.02
+    if (!m.visible) continue
     const tilt = m.userData.type === 'songkran' ? 0.24 : 0.38
     m.children[0].rotation.x = T.MathUtils.clamp(
       tilt + Math.asin(T.MathUtils.clamp(v.y, -1, 1)) * 0.55,
@@ -193,7 +215,6 @@ function render() {
     m.scale.setScalar(m.userData.size * (1 + 0.42 * lift))
     m.children[0].rotation.y = -0.28 + 0.22 * lift
   }
-  earth.updateMatrixWorld()
   if (!floating) positionLabels()
   if (renderer) renderer.render(scene, cam)
   else software()
@@ -203,12 +224,13 @@ function render() {
 // then prefer clear gaps below the models to avoid hiding their neighbors.
 function positionLabels() {
   const large = w > 465
-  const spots = films.map((f) => {
-    const v = f.p.clone().applyQuaternion(earth.quaternion)
-    return { f, x: w / 2 + v.x * r, y: h / 2 - v.y * r, z: v.z }
-  })
+  for (const spot of spots) {
+    const v = point.copy(spot.f.p).applyQuaternion(earth.quaternion)
+    spot.x = w / 2 + v.x * r
+    spot.y = h / 2 - v.y * r
+    spot.z = v.z
+  }
   const used = []
-  spots.sort((a, b) => Number(b.f === featured) - Number(a.f === featured))
   for (const spot of spots) {
     const { f, x: center, y: base, z } = spot
     const width = f.width || 80,
@@ -253,8 +275,7 @@ function positionLabels() {
         )
           continue
         used.push({ x, y, width })
-        f.tag.style.left = x + 'px'
-        f.tag.style.top = y + 'px'
+        f.tag.style.translate = x + 'px ' + y + 'px'
         placed = true
         break
       }
@@ -278,6 +299,9 @@ function updateHint() {
 function highlight(f) {
   featured?.tag.classList.remove('featured')
   featured = f
+  // Priority changes once per stop, not on every animation frame.
+  spots.sort((a, b) => Number(b.f === featured) - Number(a.f === featured) ||
+    a.index - b.index)
   if (f) {
     f.tag.classList.add('featured')
     tourStop.querySelector('span').innerHTML =
@@ -295,11 +319,11 @@ function freezePreview() {
   nextSwitch = 0
 }
 function visible() {
-  return inView && !floating && !document.hidden && !dialog.open
+  return inView && !floating && !document.hidden && !dialog.open && !document.fullscreenElement
 }
 function waitForIdle() {
   clearTimeout(idleTimer)
-  if (playing || !visible() || reduceMotion.matches || pointers.size) return
+  if (playing || explicitlyPaused || !visible() || reduceMotion.matches || pointers.size) return
   idleTimer = setTimeout(() => {
     if (visible() && !pointers.size && !reduceMotion.matches) resume()
   }, 5000)
@@ -319,6 +343,7 @@ function inspectCountry(f) {
   render()
 }
 function resume() {
+  explicitlyPaused = false
   clearTimeout(idleTimer)
   if (ended) {
     step = 0
@@ -353,7 +378,17 @@ function moveTo(target, duration, done) {
   cancelMotion()
   const start = performance.now(),
     from = { lat, lon, zoom }
+  // Bound automatic flights on high-refresh screens. Drag and pinch still
+  // draw on every input, and elapsed time determines the final pose.
+  const interval = 1000 / (floating ? 24 : 60)
+  let nextFrame = start
   function move(now) {
+    if (now + 1 < nextFrame && now < start + duration && !reduceMotion.matches) {
+      anim = requestAnimationFrame(move)
+      return
+    }
+    nextFrame += interval
+    if (nextFrame < now) nextFrame = now + interval
     const t = reduceMotion.matches ? 1 : T.MathUtils.clamp((now - start) / duration, 0, 1)
     progress = T.MathUtils.smoothstep(t, 0.45, 1)
     ;({ lat, lon, zoom } = transition(from, target, t))
@@ -415,43 +450,34 @@ function miniStop() {
   timer = setTimeout(miniStop, 3000)
 }
 
-// The tour sleeps while viewing a dialog. A paused small globe spins on
-// its own longitude so the tour can return to the same stop.
+// Pausing the tour also stops the miniature. Never keep spinning behind a dialog.
 function schedule() {
   clearTimeout(idleTimer)
   freezePreview()
   cancelMotion()
   floatName.hidden = true
-  if (document.hidden || dialog.open || (!floating && !inView)) return
+  if (document.hidden || dialog.open || document.fullscreenElement || (!floating && !inView)) return
   if (floating) {
-    if (reduceMotion.matches) return
-    if (playing) return miniStop()
-    let last = performance.now()
-    function spin() {
-      const now = performance.now()
-      drift = (drift + (now - last) * 0.005) % 360
-      last = now
-      render()
-      timer = setTimeout(spin, 90)
-    }
-    spin()
+    if (playing && !reduceMotion.matches) miniStop()
   } else if (playing) {
     if (preview.current) return playStop(true)
     preview.preload()
     timer = setTimeout(nextStop, featured ? 3500 : step === 0 && !approaching ? 1750 : 100)
   }
 }
-tourToggle.onclick = () => (playing ? pause() : resume())
+tourToggle.onclick = () => {
+  if (playing) {
+    explicitlyPaused = true
+    pause()
+  } else resume()
+}
 tourStop.onclick = () => {
   if (featured) inspectCountry(featured)
 }
 function visibilityChanged() {
-  if (!visible()) {
-    if (!floating) pause()
-    schedule()
-  } else if (playing) {
-    schedule()
-  } else {
+  // A hidden tab or modal suspends the tour without changing the user's setting.
+  if (!visible() || playing) schedule()
+  else {
     cancelMotion()
     waitForIdle()
   }
@@ -462,6 +488,7 @@ for (const event of ['pointermove', 'pointerdown', 'keydown', 'focusin']) {
   })
 }
 document.addEventListener('visibilitychange', visibilityChanged)
+document.addEventListener('fullscreenchange', visibilityChanged)
 new MutationObserver(visibilityChanged).observe(dialog, {
   attributes: true,
   attributeFilter: ['open'],
@@ -493,7 +520,6 @@ function dock(next) {
   planet.classList.toggle('floating', next)
   floatingButton.hidden = !next
   world.inert = next
-  if (next) drift = 0
   world.getAnimations().forEach((animation) => animation.cancel())
   resize()
   const after = world.getBoundingClientRect()
@@ -513,14 +539,15 @@ function dock(next) {
 }
 function onScroll() {
   const box = slot.getBoundingClientRect()
-  const seen = box.top < innerHeight && box.bottom > $('header').offsetHeight
+  const headerHeight = $('header').offsetHeight
+  const seen = box.top < innerHeight && box.bottom > headerHeight
   const changed = seen !== inView
   inView = seen
-  dock(box.bottom < box.height * 0.48 + $('header').offsetHeight)
-  if (changed) visibilityChanged()
+  const next = box.bottom < box.height * 0.48 + headerHeight
+  if (next !== floating) dock(next)
+  else if (changed) visibilityChanged()
 }
 floatingButton.onclick = () => {
-  document.querySelectorAll('video').forEach((v) => v.pause())
   $('#top').focus({ preventScroll: true })
 }
 addEventListener('scroll', onScroll, { passive: true })
@@ -639,22 +666,25 @@ await renderer?.compileAsync(scene, cam)
 // Upload the maps here, apart from the start-up work above, so the two never freeze the page together.
 // Then keep only the images, so the canvas copies can be freed.
 for (const [t, im] of [[tex, map], [bump, height]]) {
-  renderer?.initTexture(t)
-  t.image = im
+  if (renderer) {
+    renderer.initTexture(t)
+    const staging = t.image
+    t.image = im
+    staging.width = 0
+  }
 }
 $('#tip').remove()
 dispatchEvent(new Event('globeready'))
-new ResizeObserver(resize).observe(world)
-document.fonts.ready.then(resize)
+new ResizeObserver(() => resize()).observe(world)
+if (document.fonts.status === 'loading') document.fonts.ready.then(() => resize(true))
 updateHint()
 resize()
 onScroll()
 schedule()
 function software() {
-  let ctx = canvas.getContext('2d'),
-    im = ctx.createImageData(w, h),
-    out = im.data,
-    m = earth.matrix.elements
+  earth.updateMatrixWorld()
+  const out = softwareFrame.data, m = earth.matrix.elements
+  out.fill(0)
   for (let j = Math.max(0, Math.floor(h / 2 - r)); j < Math.min(h, h / 2 + r); j++) {
     let y = (h / 2 - j) / r
     for (let i = Math.max(0, Math.floor(w / 2 - r)); i < Math.min(w, w / 2 + r); i++) {
@@ -674,13 +704,11 @@ function software() {
       out[t + 3] = 255
     }
   }
-  ctx.putImageData(im, 0, 0)
-  paintModels(ctx, models, w, h, r)
+  if (!floating) paintModels(out)
+  canvas.getContext('2d').putImageData(softwareFrame, 0, 0)
 }
-function paintModels(ctx, models, w, h, r) {
-  const im = ctx.getImageData(0, 0, w, h),
-    out = im.data,
-    depth = new Float32Array(w * h).fill(-Infinity),
+function paintModels(out) {
+  const depth = softwareDepth.fill(-Infinity),
     light = sun.position.clone().normalize(),
     col = new T.Color(),
     normal = new T.Vector3(),
@@ -733,5 +761,4 @@ function paintModels(ctx, models, w, h, r) {
         }
     }
   }
-  ctx.putImageData(im, 0, 0)
 }

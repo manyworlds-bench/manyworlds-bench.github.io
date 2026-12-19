@@ -28,7 +28,7 @@
   const radius = 48.5
   // Fully open, the blades leave the disc. Scaled by `cover`, the disc covers the whole screen.
   const wide = radius / Math.cos(turn / 2)
-  const dpr = Math.min(devicePixelRatio || 1, 2)
+  const dpr = Math.min(devicePixelRatio || 1, 1.5)
   const cx = innerWidth / 2
   const cy = innerHeight / 2
   const cover = (Math.hypot(innerWidth, innerHeight) / 2 + 6) / radius
@@ -77,6 +77,7 @@
     for (const event of events) removeEventListener(event, dismiss)
     reduced.removeEventListener('change', dismiss)
     layer.remove()
+    lens.width = 0
   }
   for (const event of events) addEventListener(event, dismiss, { passive: true })
   reduced.addEventListener('change', dismiss)
@@ -89,9 +90,9 @@
     // Keep a slow first frame from skipping an entire phase of the opening.
     elapsed += Math.max(0, Math.min(45, now - previous))
     previous = now
-    if (elapsed >= 1380) return dismiss()
-    const close = span(elapsed, 0, 640)
-    const k = 1 - close + span(elapsed, 740, 640)
+    if (elapsed >= 1060) return dismiss()
+    const close = span(elapsed, 0, 490)
+    const k = 1 - close + span(elapsed, 570, 490)
     iris(wide * k, -0.7 * k)
     if (close === 1 && !closed) {
       closed = true

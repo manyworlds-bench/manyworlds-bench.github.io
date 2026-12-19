@@ -12,7 +12,6 @@ const numbers = new Intl.NumberFormat('en-US')
 export const fmt = (n) => numbers.format(n)
 
 export function modal(html, type = '') {
-  document.querySelectorAll('video').forEach((v) => v.pause())
   dialog.className = type
   detail.innerHTML = html
   if (!dialog.open) dialog.showModal()

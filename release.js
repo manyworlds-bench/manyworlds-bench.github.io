@@ -42,44 +42,25 @@ export function showResourceLinks(links = { codeLink: codeURL, dataLink: dataURL
   }
 }
 
-// Probe the recording before switching the player or its description.
-export async function loadRecordings(review, onFailure) {
+// Reserve the real player's layout from the approved record. Wait to fetch
+// its poster and check its duration until the player approaches the screen.
+export function loadRecordings(review, onFailure) {
   if (review ? !complete(review) : !readySet(originals)) return
   const [clip] = review || originals
   const folder = review ? '/examples/' : 'references/'
-  const controller = new AbortController()
-  const { signal } = controller
   const video = document.createElement('video')
-  let mounted = false
-  let timer
-  function fail() {
-    if (signal.aborted) return
-    controller.abort()
-    video.pause()
-    video.removeAttribute('src')
-    video.load()
-    if (mounted) onFailure()
+  function prepare(signal, ready) {
+    const timer = setTimeout(onFailure, 7000)
+    signal.addEventListener('abort', () => clearTimeout(timer), { once: true })
+    video.addEventListener('error', onFailure, { signal, once: true })
+    video.addEventListener('loadedmetadata', () => {
+      clearTimeout(timer)
+      if (video.videoWidth && Math.abs(video.duration - clip.seconds) <= 0.1) ready()
+      else onFailure()
+    }, { signal, once: true })
+    video.preload = 'metadata'
+    video.poster = folder + clip.event + '.jpg'
+    video.src = folder + clip.event + '.mp4'
   }
-  try {
-    timer = setTimeout(fail, 7000)
-    await new Promise((resolve, reject) => {
-      video.muted = video.playsInline = true
-      video.preload = 'metadata'
-      video.poster = folder + clip.event + '.jpg'
-      signal.addEventListener('abort', () => reject(new Error('Recording unavailable')), { once: true })
-      video.addEventListener('error', fail, { signal })
-      video.onloadedmetadata = () => (video.duration > 0 && video.videoWidth ? resolve() : fail())
-      video.src = folder + clip.event + '.mp4'
-    })
-    if (signal.aborted || Math.abs(video.duration - clip.seconds) > 0.1) {
-      fail()
-      return
-    }
-    mounted = true
-    return { data: { ...clip, video, signal } }
-  } catch {
-    fail()
-  } finally {
-    clearTimeout(timer)
-  }
+  return { data: { ...clip, video, prepare } }
 }

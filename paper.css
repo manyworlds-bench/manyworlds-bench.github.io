@@ -306,6 +306,10 @@ h1 {
   cursor: grab;
   touch-action: none;
 }
+#world > canvas {
+  width: 100%;
+  height: 100%;
+}
 #world:active {
   cursor: grabbing;
 }
@@ -828,8 +832,11 @@ sup .coreMark {
   position: relative;
   background: none;
 }
-#top.filmed .hero {
-  min-height: calc(100svh - var(--nav));
+/* Reserve the filmed layout before the player module runs. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(meta[name="local-examples"]) #top .hero {
+    min-height: calc(100svh - var(--nav));
+  }
 }
 .clipFilm {
   position: absolute;
