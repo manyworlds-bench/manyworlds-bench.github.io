@@ -31,7 +31,7 @@ function texture(name) {
 const [map, height, names, { cultures }] = await Promise.all([
   texture('earth'),
   texture('height'),
-  fetch('names.json').then((r) => r.json()),
+  fetch('names.json', { cache: 'no-cache' }).then((r) => r.json()),
   science,
 ])
 for (const film of films) {

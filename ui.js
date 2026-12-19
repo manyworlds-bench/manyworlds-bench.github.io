@@ -1,7 +1,7 @@
 export const $ = (selector) => document.querySelector(selector)
 export const dialog = $('#dialog')
 export const detail = $('#detail')
-export const science = fetch('science.json').then((res) => res.json())
+export const science = fetch('science.json', { cache: 'no-cache' }).then((res) => res.json())
 export const escapeText = (value) =>
   String(value).replace(
     /[&<>"']/g,

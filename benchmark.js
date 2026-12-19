@@ -130,7 +130,7 @@ function renderPhysics(root, { generators, judges, physics, probes }) {
 }
 
 export async function mountResults() {
-  const response = await fetch('results.json')
+  const response = await fetch('results.json', { cache: 'no-cache' })
   if (!response.ok) throw new Error('Results data could not load')
   const results = await response.json()
   const followLink = await mountExplorer($('#explorer'), results)

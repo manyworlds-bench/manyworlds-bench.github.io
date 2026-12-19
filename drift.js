@@ -232,7 +232,7 @@ const regionStyle = (d) => `--a:${colorOf[d.asked]};--b:${colorOf[d.seen]}`
 const pauseIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zm6 0h3v11h-3z"/></svg>'
 
 export async function mountDrift(container) {
-  const response = await fetch('drift-land.json')
+  const response = await fetch('drift-land.json', { cache: 'no-cache' })
   if (!response.ok) throw new Error('Drift map land could not load')
   const land = await response.json()
   await Promise.all(['13px Plex', '600 13px Plex'].map((font) => document.fonts.load(font)))
