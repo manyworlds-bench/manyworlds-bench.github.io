@@ -46,6 +46,13 @@
       "core": true
     },
     {
+      "name": "Junior Cedric Tonga",
+      "affiliations": [
+        9
+      ],
+      "core": true
+    },
+    {
       "name": "Saminu Mohammad Aliyu",
       "affiliations": [
         7
@@ -91,13 +98,6 @@
       "name": "Gayuh Tri Rahutami",
       "affiliations": [
         21
-      ],
-      "core": false
-    },
-    {
-      "name": "Junior Cedric Tonga",
-      "affiliations": [
-        9
       ],
       "core": false
     },
@@ -260,7 +260,7 @@
     "20": "Imperial College London",
     "21": "Independent researcher"
   },
-  "bibtex": "@misc{adilazuarda2026manyworlds,\n  title = {{ManyWorlds: Generating and Judging Videos from Multiple Cultures and Environments}},\n  author = {Farid Adilazuarda and\n            Damaris Stephanie Ndjebayi and\n            Saksorn Ruangtanusak and\n            Aulia Adila and\n            Abdelrahman Sadallah and\n            Peerat Limkonchotiwat and\n            Saminu Mohammad Aliyu and\n            Nina Gregorio and\n            Taiyang Guo and\n            Oscar {Moreno Veliz} and\n            Arturo Oncevay and\n            Jan Christian Blaise Cruz and\n            Gayuh Tri Rahutami and\n            Junior Cedric Tonga and\n            Gilleasbuig Peterson and\n            Intan Maharani and\n            Jonibek Mansurov and\n            Sherrie Shen and\n            Diana Turmakhan and\n            Rochelle Choenni and\n            Atnafu Lambebo Tonja and\n            David Anugraha and\n            Anku Rani and\n            Simran Khanuja and\n            Jivitesh Jain and\n            Lonneke van der Plas and\n            Euan Wielewski and\n            David Ifeoluwa Adelani and\n            Alham Fikri Aji and\n            Shamsuddeen Hassan Muhammad and\n            Antoine Bosselut and\n            Alexandra Birch and\n            Edoardo M. Ponti},\n  year = {2026},\n  note = {Preprint}\n}",
+  "bibtex": "@misc{adilazuarda2026manyworlds,\n  title = {{ManyWorlds: Generating and Judging Videos from Multiple Cultures and Environments}},\n  author = {Farid Adilazuarda and\n            Damaris Stephanie Ndjebayi and\n            Saksorn Ruangtanusak and\n            Aulia Adila and\n            Abdelrahman Sadallah and\n            Peerat Limkonchotiwat and\n            Junior Cedric Tonga and\n            Saminu Mohammad Aliyu and\n            Nina Gregorio and\n            Taiyang Guo and\n            Oscar {Moreno Veliz} and\n            Arturo Oncevay and\n            Jan Christian Blaise Cruz and\n            Gayuh Tri Rahutami and\n            Gilleasbuig Peterson and\n            Intan Maharani and\n            Jonibek Mansurov and\n            Sherrie Shen and\n            Diana Turmakhan and\n            Rochelle Choenni and\n            Atnafu Lambebo Tonja and\n            David Anugraha and\n            Anku Rani and\n            Simran Khanuja and\n            Jivitesh Jain and\n            Lonneke van der Plas and\n            Euan Wielewski and\n            David Ifeoluwa Adelani and\n            Alham Fikri Aji and\n            Shamsuddeen Hassan Muhammad and\n            Antoine Bosselut and\n            Alexandra Birch and\n            Edoardo M. Ponti},\n  year = {2026},\n  note = {Preprint}\n}",
   "cultures": [
     {
       "name": "Peruvian",

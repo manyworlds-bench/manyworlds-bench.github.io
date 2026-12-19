@@ -120,6 +120,7 @@
   text-align: end;
   color: var(--mute);
   margin-top: .55rem;
+  text-wrap: balance;
 }
 .result-dial div {
   display: grid;
@@ -194,8 +195,21 @@
   color: var(--mute);
   margin-top: .5rem;
   text-align: end;
+  text-wrap: balance;
 }
 #physicsExample { max-width: 760px; margin-top: clamp(1.8rem, 4vw, 3rem); }
+/* Wide screens: the probe chart runs down beside the example, so the example starts under the two left charts. */
+@media (min-width: 931px) {
+  .physics-layout {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: clamp(1rem, 3vw, 3rem);
+    align-items: start;
+  }
+  .physics-layout #physicsFindings { display: contents; }
+  #physicsFindings > .finding:nth-child(3) { grid-column: 3; grid-row: 1 / span 2; }
+  #physicsExample { grid-column: 1 / span 2; grid-row: 2; max-width: none; }
+}
 
 #models {
   --score-cols: minmax(0,1fr) 18% 20% 15px;
