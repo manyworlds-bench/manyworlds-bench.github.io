@@ -915,6 +915,13 @@ sup .coreMark {
   background: currentColor;
   mask: var(--logo) center / contain no-repeat;
 }
+#paperLink {
+  background: #b31b1b;
+  color: #fff;
+}
+#paperLink::before {
+  content: none;
+}
 #codeLink {
   --logo: url(github.svg);
   background: #1f2328;

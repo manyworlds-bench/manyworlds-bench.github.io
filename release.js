@@ -21,19 +21,17 @@ export function readySet(clips) {
 
 export function showPaperLink(url = paperURL) {
   if (!/^https:\/\/arxiv\.org\/abs\/\d{4}\.\d{4,5}(v\d+)?$/.test(url)) return
-  for (const selector of ['.actions', '.links']) {
-    const link = document.createElement('a')
-    link.href = url
-    link.textContent = 'Paper on arXiv'
-    link.target = '_blank'
-    link.rel = 'noopener'
-    document.querySelector(selector).append(link)
-  }
+  const link = document.createElement('a')
+  link.href = url
+  link.textContent = 'Paper on arXiv'
+  link.target = '_blank'
+  link.rel = 'noopener'
+  document.querySelector('.links').append(link)
 }
 
-export function showResourceLinks(links = { codeLink: codeURL, dataLink: dataURL }) {
+export function showResourceLinks(links = { paperLink: paperURL, codeLink: codeURL, dataLink: dataURL }) {
   for (const [id, url] of Object.entries(links)) {
-    if (!/^https:\/\/(github\.com|huggingface\.co)\//.test(url)) continue
+    if (!/^https:\/\/(github\.com|huggingface\.co|arxiv\.org\/abs)\//.test(url)) continue
     const link = document.getElementById(id)
     link.href = url
     link.target = '_blank'
