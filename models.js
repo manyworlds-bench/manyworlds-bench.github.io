@@ -1,6 +1,7 @@
 import { modelLogos, modelMakers } from './model-logos/index.js'
 import { modelExamples, mountPreview } from './model-preview.js'
 import { escapeText } from './ui.js'
+import { withTip } from './metrics.js'
 
 export const dimensions = ['Cultural fit', 'Description match', 'Continuity', 'Physical behavior']
 const filters = { all: 'All', open: 'Open weights', api: 'API' }
@@ -29,7 +30,7 @@ function breakdown(model) {
   const rows = judge
     ? [metric('Physical errors', ...model.physics, 100),
         ...(model.continuity ? [metric('Continuity errors', ...model.continuity, 100)] : [])]
-    : dimensions.map((d, i) => metric(d, model.text[i], model.frame[i], 5))
+    : dimensions.map((d, i) => metric(withTip(d), model.text[i], model.frame[i], 5))
   const header = judge
     ? '<span>Flawed clips caught</span><span>AI judge</span><span>Human</span>'
     : '<span>Mean out of 5</span><span>Text only</span><span>Text + frame</span>'

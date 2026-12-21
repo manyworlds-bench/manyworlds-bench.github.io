@@ -230,6 +230,8 @@ export const colorOf = Object.fromEntries(regions.flatMap(([, color, names]) => 
 const regionStyle = (d) => `--a:${colorOf[d.asked]};--b:${colorOf[d.seen]}`
 
 const pauseIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zm6 0h3v11h-3z"/></svg>'
+// A circular arrow, for playing the comets again.
+const replayIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5a5.5 5.5 0 1 1-5.2 3.7l1.4.5A4 4 0 1 0 8 4h-.5v2L4 3.25 7.5.5v2z"/></svg>'
 
 export async function mountDrift(container) {
   const response = await fetch('drift-land.json', { cache: 'no-cache' })
@@ -278,6 +280,13 @@ export async function mountDrift(container) {
   hint.className = 'dr-hint'
   hint.setAttribute('aria-hidden', 'true')
   hint.innerHTML = `${pauseIcon}<span></span>`
+  // Once every dot has landed, the hint's corner holds a button that flies them again.
+  const again = document.createElement('button')
+  again.type = 'button'
+  again.className = 'dr-hint dr-replay'
+  again.innerHTML = `${replayIcon}<span>Replay</span>`
+  again.setAttribute('aria-label', 'Replay the animation')
+  again.hidden = true
 
   // The drawing is rebuilt when the width changes. The chosen pile and the example live outside it.
   function build() {
@@ -288,7 +297,7 @@ export async function mountDrift(container) {
     const at = (name) => [x(place[name][0]), y(place[name][1])]
     const c = Math.max(1.25, W / 362), r = c * 0.62
     const extent = (n) => c * Math.sqrt(n) + r
-    plot.replaceChildren(hint)
+    plot.replaceChildren(hint, again)
     plot.classList.toggle('phone', phone)
     const svg = S('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}` }, plot)
     const lr = round(land.step * W / (east - west) * 0.3)
@@ -587,6 +596,7 @@ export async function mountDrift(container) {
     hint.hidden = !started || (t === 1 && !picked)
     hint.classList.toggle('on', holding)
     hint.lastChild.textContent = holding ? 'Paused' : invite
+    again.hidden = still || !started || t < 1 || !!picked
     if (run && !holding && !ambient) {
       // While the map rests, the comets in the air still land before the loop ends.
       ambient = requestAnimationFrame(function loop(now) {
@@ -603,9 +613,21 @@ export async function mountDrift(container) {
       update()
     }
   }
-  const hold = (on) => () => {
-    holding = on
+  // The replay button sits on the map, but pointing at it must not pause the comets it starts.
+  const hold = (on) => (event) => {
+    holding = on && !event?.target?.closest?.('.dr-replay')
     wake()
+  }
+  again.onpointerenter = hold(false)
+  again.onpointerleave = () => {
+    // Starting replay hides the button under the pointer.
+    if (again.hidden) return
+    holding = plot.matches(':hover')
+    wake()
+  }
+  again.onclick = () => {
+    holding = false
+    replay()
   }
   plot.onpointerenter = hold(true)
   plot.onpointerleave = hold(false)

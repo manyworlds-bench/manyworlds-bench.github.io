@@ -937,39 +937,9 @@ sup .coreMark {
   mask: none;
 }
 
-/* While the page is read, the small globe keeps touring and names each culture beside it. */
+/* While the page is read, the small globe keeps touring the cultures without naming them. */
 #floatName {
   display: none;
-}
-.floating #floatName:not([hidden]) {
-  display: block;
-  position: absolute;
-  top: 50%;
-  right: calc(100% + 10px);
-  transform: translateY(-50%);
-  padding: 4px 10px 3px;
-  border-radius: 99px;
-  background: var(--ink);
-  color: #fff;
-  font: 600 13px/1.2 var(--display);
-  white-space: nowrap;
-  pointer-events: none;
-}
-/* Docked in the menu bar, the name is a small caption under the globe that stays inside the bar,
-   so it never covers the page. */
-@media (max-width: 1410px) {
-  .floating #floatName:not([hidden]) {
-    top: calc(100% + 1px);
-    right: auto;
-    left: 0;
-    transform: none;
-    padding: 0;
-    background: none;
-    color: var(--ink);
-    font-size: 10px;
-    line-height: 1;
-    text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper);
-  }
 }
 
 #authors > .more {

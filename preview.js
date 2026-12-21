@@ -1,7 +1,7 @@
 import { $, fmt } from './ui.js'
 import { globeURL, previewURL, posterURL } from './media.js'
 import { releaseVideo, watchPlayback } from './playback.js'
-import { previewDestination, previewTour } from './tour.js'
+import { globeClips, previewDestination, previewTour } from './tour.js'
 
 // Keep one muted, paired movie on the globe and stage only the next one.
 export function createPreview(films, clips, previews) {
@@ -91,7 +91,7 @@ export function createPreview(films, clips, previews) {
     event.textContent = label
     if (clip?.model) {
       const note = document.createElement('small')
-      note.textContent = (clip.unrated ? 'Unrated · ' : 'Model error · ') + clip.model
+      note.textContent = (clip.unrated ? 'Unrated · ' : '') + 'Text + frame · ' + clip.model
       event.append(note)
     }
     card.querySelector('.sample').replaceChildren(...(video ? [video] : []))
@@ -118,9 +118,7 @@ export function createPreview(films, clips, previews) {
       play()
       return
     }
-    const pool = clips.filter(
-      (c) => c.culture === film.culture && previews.some((p) => p.id === c.id && p.duration === 3),
-    )
+    const pool = globeClips(film.culture, clips, previews)
     const clip = pool[Math.floor(Math.random() * pool.length)]
     const stop = clip ? prepare({ film, clip }) : { film }
     stop.side = side

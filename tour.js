@@ -44,16 +44,19 @@ export function transition(start, end, t) {
   }
 }
 
+export function globeClips(culture, clips, previews) {
+  return clips.filter(clip => clip.culture === culture && previews.some(preview =>
+    preview.id === clip.id && preview.culture === culture &&
+    preview.duration === 3 && preview.setting === 'D+F',
+  ))
+}
+
 // Pick a culture before picking a clip so large collections get equal airtime.
 export function* previewTour(films, clips, previews, random = Math.random) {
   const groups = films
     .map((film) => ({
       film,
-      clips: clips.filter(
-        (c) =>
-          c.culture === film.culture &&
-          previews.some((p) => p.id === c.id && p.culture === c.culture && p.duration === 3),
-      ),
+      clips: globeClips(film.culture, clips, previews),
     }))
     .filter((g) => g.clips.length)
   let previous

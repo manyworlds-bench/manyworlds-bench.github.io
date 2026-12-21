@@ -1,5 +1,6 @@
 import { localData, posterURL, previewURL } from './media.js'
 import { releaseVideo, watchPlayback } from './playback.js'
+import { withTip } from './metrics.js'
 
 export async function modelExamples() {
   const clips = await localData('models.json', [])
@@ -47,7 +48,7 @@ function describeClip(target, clip) {
   notes.innerHTML = `<details>
     <summary>Lowest clip score · ${label} ${score.toFixed(2)}/5</summary>
     <div>Clip scores from ${clip.n} ${clip.n === 1 ? 'rater' : 'raters'}</div>
-    ${scores.map(([key, value]) => `<div>${key}<b>${value.toFixed(2)}/5</b></div>`).join('')}
+    ${scores.map(([key, value]) => `<div><span>${withTip(key)}</span><b>${value.toFixed(2)}/5</b></div>`).join('')}
   </details>`
 }
 

@@ -150,7 +150,7 @@ export function drawCoverage(container, data) {
         </div>
       </details>
       <figcaption>
-        Counts cover the full release, including the Surinamese collection. To our knowledge, ManyWorlds is the first dataset to include Surinamese culture. The evaluation used the other 20 cultures.
+        Counts follow the paper’s culture and category tables, including the Surinamese collection. To our knowledge, ManyWorlds is the first dataset to include Surinamese culture. The evaluation used the other 20 cultures.
       </figcaption>
     </figure>`
 
@@ -178,14 +178,16 @@ export function drawCoverage(container, data) {
     clear.disabled = !item && !filter
     summary.textContent =
       item && filter
-        ? fmt(item.mix[category]) +
+        ? item.name +
+          ' · ' +
+          fmt(item.mix[category]) +
           ' of ' +
           count(item.clips) +
           ' (' +
           share(item.mix[category], item.clips) +
           ')'
         : item
-          ? count(item.clips) + ' · ' + fmt(item.terms) + ' events'
+          ? item.name + ' · ' + count(item.clips) + ' · ' + fmt(item.terms) + ' events'
           : filter
             ? count(filter.clips) + ' (' + share(filter.clips, total) + ')'
             : 'Select a place or an event category to see its clips.'
@@ -195,7 +197,7 @@ export function drawCoverage(container, data) {
       : 'Circle size shows clip count. Color shows region.'
     get('.cv-categories .cv-guide').textContent = item
       ? 'Share of ' + count(item.clips) + ' in the ' + item.name + ' collection.'
-      : 'Share of all ' + count(total) + '.'
+      : 'Share of clips in the breakdown.'
     get('.cv-collections .cv-guide').textContent = filter
       ? 'Share and count of clips in ' + labels[category].toLowerCase() + ' by culture.'
       : 'Category mix and total clips by culture.'

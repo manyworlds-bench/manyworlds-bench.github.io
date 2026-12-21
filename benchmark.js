@@ -1,6 +1,7 @@
 import { $, escapeText } from './ui.js'
 import { mountExplorer, dimensions } from './models.js'
 import { modelExamples, mountPreview } from './model-preview.js'
+import { withTip } from './metrics.js'
 
 function choice(label, alternatives) {
   return `<div class="result-switch" role="group" aria-label="${label}">
@@ -58,7 +59,7 @@ function renderFindings(root, { miss, openMean }) {
       dots('API generators', 'rust') + dots('Real endings', 'teal')),
     finding('Adding one frame', choice('Generator input', ['Text only', 'Text + frame']),
       `<div class="frame-bars">${dimensions.map(name =>
-        `<div><span>${name}</span><i aria-hidden="true"></i><b></b></div>`
+        `<div><span>${withTip(name)}</span><i aria-hidden="true"></i><b></b></div>`
       ).join('')}<span>Mean score out of 5</span></div>`),
   ].join('')
   const [events, frame] = root.children
